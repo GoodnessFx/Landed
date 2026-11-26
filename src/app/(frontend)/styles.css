@@ -1,0 +1,133 @@
+@import 'tailwindcss';
+
+:root {
+  --paper: #ffffff;
+  --soft: #f7f7f5;
+  --line: #e8e8e4;
+  --ink: #111111;
+  --muted: #666660;
+  --accent: #f4c44e;
+  --accent-dark: #e5b53b;
+  --accent-ink: #111111;
+  --accent-soft: #fff7dc;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: #f4c44e;
+    color: #111111;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px var(--ink);
+  }
+}
+
+@layer utilities {
+  .font-cjk {
+    font-family: var(--font-sans);
+  }
+
+  .money {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .nav-link {
+    color: #565651;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: color 180ms ease-out;
+  }
+
+  .nav-link:hover {
+    color: var(--ink);
+  }
+
+  .field-label {
+    display: block;
+    color: #5f5f59;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .button-press:active {
+    transform: scale(0.97);
+  }
+
+  .surface-grid {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .soft-grid {
+    background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+}
+
+.figma-custom-code-fragment {
+  display: contents;
+}
+
+.figma-bypass-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  transform: translateY(-150%);
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  padding: 10px 14px;
+  font: 600 14px/1.2 var(--font-sans);
+  text-decoration: none;
+}
+
+.figma-bypass-link:focus {
+  transform: translateY(0);
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
