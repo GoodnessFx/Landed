@@ -3,15 +3,15 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import { BodyCustomCode, renderHeadCustomCode } from '@/lib/make-custom-code'
 import { PwaRegister } from '@/components/pwa-register'
-import { AuthProvider } from '@/components/auth-provider'
+import { LocaleProvider } from '@/components/locale-provider'
 import { makeSiteSettings, sanitizeHtmlAttribute } from '@/lib/make-site-settings'
 import './styles.css'
 
-const defaultTitle = 'Landed 落地'
+const defaultTitle = 'Landed | Receive bank transfers'
 const title = makeSiteSettings.title ?? defaultTitle
 const description =
   makeSiteSettings.description ??
-  'Send money abroad from China and pay directly in yuan with WeChat Pay or Alipay.'
+  'Receive bank transfers from China, the United States, Sweden, and the United Kingdom with clear local instructions.'
 const favicon = makeSiteSettings.icons?.icon ?? '/favicon.svg'
 const socialImage = makeSiteSettings.openGraph?.image ?? '/og-image.png'
 const googleAnalyticsId = sanitizeHtmlAttribute(makeSiteSettings.analytics?.googleAnalyticsId)
@@ -20,8 +20,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   title,
   description,
-  applicationName: 'Landed 落地',
+  applicationName: 'Landed',
   manifest: '/manifest.webmanifest',
+  category: 'finance',
   robots: makeSiteSettings.robots?.index === false ? { follow: false, index: false } : undefined,
   icons: {
     icon: [
@@ -32,6 +33,9 @@ export const metadata: Metadata = {
     apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {
+    type: 'website',
+    siteName: 'Landed',
+    locale: 'en_US',
     title,
     description,
     images: socialImage ? [socialImage] : undefined,
@@ -45,12 +49,11 @@ export const metadata: Metadata = {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const language = sanitizeHtmlAttribute(makeSiteSettings.language) || 'zh-CN'
   const addBypassLinks = makeSiteSettings.accessibility?.addBypassLinks === true
   const customScripts = makeSiteSettings.customScripts
 
   return (
-    <html lang={language}>
+    <html dir="ltr" lang="en" suppressHydrationWarning>
       <head>
         {renderHeadCustomCode(customScripts?.headStart, 'head-start')}
         {renderHeadCustomCode(customScripts?.headEnd, 'head-end')}
@@ -63,7 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </a>
         )}
         <div id="root" tabIndex={-1}>
-          <AuthProvider>{children}</AuthProvider>
+          <LocaleProvider>{children}</LocaleProvider>
         </div>
         <PwaRegister />
         {googleAnalyticsId && (

@@ -15,7 +15,7 @@ export const TransferEvents: CollectionConfig = {
         }
       return false
     },
-    create: ({ req }) => !!req.user || req.user?.collection === 'admins',
+    create: ({ req }) => Boolean(req.user),
     update: ({ req }) => req.user?.collection === 'admins',
     delete: ({ req }) => req.user?.collection === 'admins',
   },

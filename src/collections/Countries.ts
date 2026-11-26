@@ -4,10 +4,11 @@ export const Countries: CollectionConfig = {
   slug: 'countries',
   admin: {
     useAsTitle: 'name',
-    description: 'Destination countries for payouts. Only enabled countries appear to senders.',
+    description:
+      'Legacy destination countries retained for historical records. The public receiving flow uses Receive Accounts instead.',
   },
   access: {
-    read: () => true,
+    read: ({ req }) => req.user?.collection === 'admins',
     create: ({ req }) => req.user?.collection === 'admins',
     update: ({ req }) => req.user?.collection === 'admins',
     delete: ({ req }) => req.user?.collection === 'admins',
@@ -25,7 +26,7 @@ export const Countries: CollectionConfig = {
       label: 'Localized names',
       admin: {
         description:
-          'JSON map of locale code to localized name, e.g. {"en": "Nigeria", "zh-CN": "尼日利亚"}.',
+          'JSON map of locale code to localized name, e.g. {"en": "United Kingdom", "zh-CN": "英国"}.',
       },
     },
     {

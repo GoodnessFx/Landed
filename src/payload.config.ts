@@ -15,6 +15,8 @@ import { Payments } from './collections/Payments'
 import { Payouts } from './collections/Payouts'
 import { LedgerEntries } from './collections/LedgerEntries'
 import { Settings } from './collections/Settings'
+import { ReceiveAccounts } from './collections/ReceiveAccounts'
+import { PaymentNotices } from './collections/PaymentNotices'
 import { Notifications } from './collections/Notifications'
 import { TransferEvents } from './collections/TransferEvents'
 
@@ -53,6 +55,8 @@ export default buildFigmaConfig({
     Payouts,
     LedgerEntries,
     Settings,
+    ReceiveAccounts,
+    PaymentNotices,
     Notifications,
     TransferEvents,
   ],

@@ -1,13 +1,23 @@
 {
-  "name": "Landed 落地",
+  "id": "/",
+  "name": "Landed | Receive bank transfers",
   "short_name": "Landed",
-  "description": "Direct international money transfers from China, paid in yuan.",
+  "description": "Clear bank-transfer instructions for receiving money from China, the United States, Sweden, and the United Kingdom.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
-  "orientation": "portrait-primary",
+  "background_color": "#0c0c0c",
+  "theme_color": "#0c0c0c",
+  "orientation": "any",
+  "categories": ["finance", "business"],
   "icons": [
+    {
+      "src": "/icons/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
     {
       "src": "/icons/icon-192.png",
       "sizes": "192x192",
@@ -23,6 +33,15 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Receive bank transfers",
+      "short_name": "Receive",
+      "description": "Choose a region and view receiving instructions.",
+      "url": "/receive",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

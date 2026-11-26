@@ -153,6 +153,7 @@ export type LexicalNodes_3DE324E4 =
 export interface Config {
   auth: {
     admins: AdminAuthOperations;
+    users: UserAuthOperations;
   };
   blocks: {};
   collections: {
@@ -160,6 +161,18 @@ export interface Config {
     media: Media;
     folders: Folder;
     tags: Tag;
+    users: User;
+    countries: Country;
+    transfers: Transfer;
+    recipients: Recipient;
+    payments: Payment;
+    payouts: Payout;
+    'ledger-entries': LedgerEntry;
+    settings: Setting;
+    'receive-accounts': ReceiveAccount;
+    'payment-notices': PaymentNotice;
+    notifications: Notification;
+    'transfer-events': TransferEvent;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -172,6 +185,18 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     folders: FoldersSelect<false> | FoldersSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
+    countries: CountriesSelect<false> | CountriesSelect<true>;
+    transfers: TransfersSelect<false> | TransfersSelect<true>;
+    recipients: RecipientsSelect<false> | RecipientsSelect<true>;
+    payments: PaymentsSelect<false> | PaymentsSelect<true>;
+    payouts: PayoutsSelect<false> | PayoutsSelect<true>;
+    'ledger-entries': LedgerEntriesSelect<false> | LedgerEntriesSelect<true>;
+    settings: SettingsSelect<false> | SettingsSelect<true>;
+    'receive-accounts': ReceiveAccountsSelect<false> | ReceiveAccountsSelect<true>;
+    'payment-notices': PaymentNoticesSelect<false> | PaymentNoticesSelect<true>;
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
+    'transfer-events': TransferEventsSelect<false> | TransferEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -192,13 +217,31 @@ export interface Config {
     activity: ActivityWidget;
     'upload-dropzone': UploadDropzoneWidget;
   };
-  user: Admin;
+  user: Admin | User;
   jobs: {
     tasks: unknown;
     workflows: unknown;
   };
 }
 export interface AdminAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface UserAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -227,17 +270,89 @@ export interface Admin {
   userGroups?: string[] | null;
   makePermission?: ('view' | 'edit') | null;
   email?: string | null;
-  createdBy?: {
-    relationTo: 'admins';
-    value: string | Admin;
-  } | null;
-  updatedBy?: {
-    relationTo: 'admins';
-    value: string | Admin;
-  } | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
   updatedAt: string;
   createdAt: string;
   collection: 'admins';
+}
+/**
+ * App users who send money through Landed.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: string;
+  name: string;
+  avatar?: string | null;
+  language: 'zh-CN' | 'en' | 'zh-TW' | 'fr' | 'sv' | 'es' | 'pt' | 'ar' | 'ja' | 'ko';
+  country?: string | null;
+  /**
+   * Tier 1 = Google sign-in only (low limits). Tier 2 = ID + selfie verification.
+   */
+  kycTier: 'tier1' | 'tier2';
+  /**
+   * Blocked users cannot create transfers.
+   */
+  isBlocked: boolean;
+  totalSentCny: number;
+  lastSignedInAt?: string | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+        refreshCount?: number | null;
+        refreshedAt?: string | null;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -250,14 +365,24 @@ export interface Media {
   _h_tags?: (string | Tag)[] | null;
   prefix?: string | null;
   _objectKey?: string | null;
-  createdBy?: {
-    relationTo: 'admins';
-    value: string | Admin;
-  } | null;
-  updatedBy?: {
-    relationTo: 'admins';
-    value: string | Admin;
-  } | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -291,14 +416,24 @@ export interface Folder {
   id: string;
   _h_folders?: (string | null) | Folder;
   name: string;
-  createdBy?: {
-    relationTo: 'admins';
-    value: string | Admin;
-  } | null;
-  updatedBy?: {
-    relationTo: 'admins';
-    value: string | Admin;
-  } | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
   updatedAt: string;
   createdAt: string;
   _h_slugPath?: string | null;
@@ -312,18 +447,586 @@ export interface Tag {
   id: string;
   _h_tags?: (string | null) | Tag;
   name: string;
-  createdBy?: {
-    relationTo: 'admins';
-    value: string | Admin;
-  } | null;
-  updatedBy?: {
-    relationTo: 'admins';
-    value: string | Admin;
-  } | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
   updatedAt: string;
   createdAt: string;
   _h_slugPath?: string | null;
   _h_titlePath?: string | null;
+}
+/**
+ * Legacy destination countries retained for historical records. The public receiving flow uses Receive Accounts instead.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "countries".
+ */
+export interface Country {
+  id: string;
+  name: string;
+  /**
+   * JSON map of locale code to localized name, e.g. {"en": "United Kingdom", "zh-CN": "英国"}.
+   */
+  nameTranslations?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  isoCode: string;
+  currency: string;
+  payoutMethods: ('bank' | 'mobile_money')[];
+  enabled: boolean;
+  minAmountCny: number;
+  maxAmountCny: number;
+  feePercent: number;
+  feeFlatCny: number;
+  rateMarginPercent: number;
+  /**
+   * JSON array of field names required for this country, e.g. ["fullName", "email", "bank", "accountNumber"].
+   */
+  requiresReceiverFields?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * When checked, no transfers can be created to this country.
+   */
+  sanctionsBlocked: boolean;
+  receiverEmailSubject?: string | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * One transfer = one payment. No customer balances or wallets.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "transfers".
+ */
+export interface Transfer {
+  id: string;
+  reference: string;
+  sender: string | User;
+  country: string | Country;
+  status: 'awaiting_payment' | 'payment_received' | 'processing' | 'paid_out' | 'failed' | 'refunded' | 'cancelled';
+  purpose: 'family_support' | 'education' | 'business_payment' | 'other';
+  note?: string | null;
+  amountCny: number;
+  amountUsd: number;
+  feeCny: number;
+  rateCnyToUsd: number;
+  rateUsdToPayout: number;
+  payoutAmount: number;
+  payoutCurrency: string;
+  totalToPayCny: number;
+  receiver: {
+    fullName: string;
+    email: string;
+    bank?: string | null;
+    accountNumber?: string | null;
+    accountNameVerified?: string | null;
+  };
+  /**
+   * Rate lock expires 15 minutes after quote.
+   */
+  rateLockedUntil?: string | null;
+  payment?: (string | null) | Payment;
+  payout?: (string | null) | Payout;
+  providerReference?: string | null;
+  failureReason?: string | null;
+  receiverEmailSentAt?: string | null;
+  sandbox: boolean;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * One payment session per transfer. Customer pays directly; no wallet balance.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payments".
+ */
+export interface Payment {
+  id: string;
+  reference: string;
+  transfer: string | Transfer;
+  sender: string | User;
+  status: 'created' | 'awaiting_payment' | 'paid' | 'failed' | 'expired' | 'refunded';
+  amountCny: number;
+  currency: string;
+  provider: 'sandbox' | 'stripe' | 'antom' | 'worldfirst';
+  /**
+   * Provider checkout URL (WeChat/Alipay QR or deep link).
+   */
+  checkoutUrl?: string | null;
+  /**
+   * Payment session expiry.
+   */
+  expiresAt?: string | null;
+  providerReference?: string | null;
+  webhookReceived?: boolean | null;
+  webhookPayload?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  sandbox: boolean;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Local payout to receiver in destination country.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payouts".
+ */
+export interface Payout {
+  id: string;
+  reference: string;
+  transfer: string | Transfer;
+  sender: string | User;
+  country: string | Country;
+  status: 'pending' | 'paid' | 'failed' | 'reversed';
+  amount: number;
+  currency: string;
+  receiverName: string;
+  receiverAccount: string;
+  providerReference?: string | null;
+  paidAt?: string | null;
+  receiverEmailSentAt?: string | null;
+  sandbox: boolean;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Saved receiver details for quick-repeat sends.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recipients".
+ */
+export interface Recipient {
+  id: string;
+  owner: string | User;
+  country: string | Country;
+  fullName: string;
+  email: string;
+  bank?: string | null;
+  accountNumber?: string | null;
+  isDefault?: boolean | null;
+  timesUsed?: number | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Immutable double-entry ledger. Business accounting only — never customer balances.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ledger-entries".
+ */
+export interface LedgerEntry {
+  id: string;
+  reference: string;
+  transfer: string | Transfer;
+  entryType: 'cny_collected' | 'usd_received' | 'provider_fee' | 'landed_revenue' | 'payout' | 'fx_adjustment';
+  amount: number;
+  currency: string;
+  rate?: number | null;
+  description: string;
+  entryDate: string;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Runtime settings edited by the admin (Tawk.to IDs, provider, rates, cut, maintenance, etc.).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings".
+ */
+export interface Setting {
+  id: string;
+  key: string;
+  value:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * When checked, the frontend can read this setting without admin auth.
+   */
+  isPublic: boolean;
+  /**
+   * When checked, the value is never returned to the frontend.
+   */
+  sensitive: boolean;
+  description?: string | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Public receiving instructions. Enable a region only after every required bank identifier has been verified.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "receive-accounts".
+ */
+export interface ReceiveAccount {
+  id: string;
+  region: 'china' | 'us' | 'sweden' | 'uk';
+  /**
+   * Set automatically from the receiving region.
+   */
+  currency: 'CNY' | 'USD' | 'EUR' | 'GBP';
+  beneficiaryName: string;
+  bankName: string;
+  bankAddress: string;
+  /**
+   * Store as text to preserve leading zeroes.
+   */
+  accountNumber: string;
+  iban?: string | null;
+  /**
+   * US ABA routing number.
+   */
+  routingNumber?: string | null;
+  sortCode?: string | null;
+  /**
+   * Required for every enabled international receiving region.
+   */
+  swiftBic?: string | null;
+  accountType?: string | null;
+  /**
+   * Region-specific payment guidance shown to the sender.
+   */
+  instructions?: string | null;
+  /**
+   * Only enabled records are returned by the public API.
+   */
+  enabled: boolean;
+  /**
+   * Lower numbers appear first.
+   */
+  sortOrder: number;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Client-submitted payment notices. A notice is not proof of receipt; an admin must verify the bank credit.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-notices".
+ */
+export interface PaymentNotice {
+  id: string;
+  reference: string;
+  receiveAccount: string | ReceiveAccount;
+  senderName: string;
+  senderEmail: string;
+  /**
+   * ISO 3166-1 alpha-2 country code.
+   */
+  senderCountry: string;
+  amount: number;
+  currency: 'CNY' | 'USD' | 'SEK' | 'EUR' | 'GBP';
+  /**
+   * Derived from the selected receiving account.
+   */
+  receiveCurrency: string;
+  paidAt: string;
+  bankReference?: string | null;
+  note?: string | null;
+  /**
+   * The sender confirms this notice describes a real bank transfer they initiated.
+   */
+  consent: boolean;
+  /**
+   * Honeypot. Leave empty; bots that fill this field are rejected.
+   */
+  website?: string | null;
+  /**
+   * Only an admin can verify a notice after checking the bank credit.
+   */
+  status: 'submitted' | 'verified' | 'rejected';
+  adminNote?: string | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * In-app notifications for users.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: string;
+  user: string | User;
+  title: string;
+  body: string;
+  type: 'transfer_status' | 'payment' | 'announcement' | 'system';
+  transfer?: (string | null) | Transfer;
+  read?: boolean | null;
+  link?: string | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Timeline events for each transfer (status changes, admin notes, emails sent).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "transfer-events".
+ */
+export interface TransferEvent {
+  id: string;
+  transfer: string | Transfer;
+  type:
+    | 'created'
+    | 'payment_received'
+    | 'processing'
+    | 'paid_out'
+    | 'failed'
+    | 'refunded'
+    | 'cancelled'
+    | 'admin_note'
+    | 'email_sent';
+  description: string;
+  actor?: (string | null) | User;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -364,12 +1067,65 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tags';
         value: string | Tag;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null)
+    | ({
+        relationTo: 'countries';
+        value: string | Country;
+      } | null)
+    | ({
+        relationTo: 'transfers';
+        value: string | Transfer;
+      } | null)
+    | ({
+        relationTo: 'recipients';
+        value: string | Recipient;
+      } | null)
+    | ({
+        relationTo: 'payments';
+        value: string | Payment;
+      } | null)
+    | ({
+        relationTo: 'payouts';
+        value: string | Payout;
+      } | null)
+    | ({
+        relationTo: 'ledger-entries';
+        value: string | LedgerEntry;
+      } | null)
+    | ({
+        relationTo: 'settings';
+        value: string | Setting;
+      } | null)
+    | ({
+        relationTo: 'receive-accounts';
+        value: string | ReceiveAccount;
+      } | null)
+    | ({
+        relationTo: 'payment-notices';
+        value: string | PaymentNotice;
+      } | null)
+    | ({
+        relationTo: 'notifications';
+        value: string | Notification;
+      } | null)
+    | ({
+        relationTo: 'transfer-events';
+        value: string | TransferEvent;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'admins';
-    value: string | Admin;
-  };
+  user:
+    | {
+        relationTo: 'admins';
+        value: string | Admin;
+      }
+    | {
+        relationTo: 'users';
+        value: string | User;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -379,10 +1135,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: string;
-  user: {
-    relationTo: 'admins';
-    value: string | Admin;
-  };
+  user:
+    | {
+        relationTo: 'admins';
+        value: string | Admin;
+      }
+    | {
+        relationTo: 'users';
+        value: string | User;
+      };
   key?: string | null;
   value?:
     | {
@@ -418,14 +1179,24 @@ export interface PayloadLlmInstruction {
   entityType: 'collection' | 'global';
   additionalInstructions?: LexicalRichText<LexicalNodes_3DE324E4> | null;
   systemInstructions?: LexicalRichText<LexicalNodes_3DE324E4> | null;
-  createdBy?: {
-    relationTo: 'admins';
-    value: string | Admin;
-  } | null;
-  updatedBy?: {
-    relationTo: 'admins';
-    value: string | Admin;
-  } | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: string | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null);
   updatedAt: string;
   createdAt: string;
 }
@@ -513,6 +1284,283 @@ export interface TagsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  avatar?: T;
+  language?: T;
+  country?: T;
+  kycTier?: T;
+  isBlocked?: T;
+  totalSentCny?: T;
+  lastSignedInAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+        refreshCount?: T;
+        refreshedAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "countries_select".
+ */
+export interface CountriesSelect<T extends boolean = true> {
+  name?: T;
+  nameTranslations?: T;
+  isoCode?: T;
+  currency?: T;
+  payoutMethods?: T;
+  enabled?: T;
+  minAmountCny?: T;
+  maxAmountCny?: T;
+  feePercent?: T;
+  feeFlatCny?: T;
+  rateMarginPercent?: T;
+  requiresReceiverFields?: T;
+  sanctionsBlocked?: T;
+  receiverEmailSubject?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "transfers_select".
+ */
+export interface TransfersSelect<T extends boolean = true> {
+  reference?: T;
+  sender?: T;
+  country?: T;
+  status?: T;
+  purpose?: T;
+  note?: T;
+  amountCny?: T;
+  amountUsd?: T;
+  feeCny?: T;
+  rateCnyToUsd?: T;
+  rateUsdToPayout?: T;
+  payoutAmount?: T;
+  payoutCurrency?: T;
+  totalToPayCny?: T;
+  receiver?:
+    | T
+    | {
+        fullName?: T;
+        email?: T;
+        bank?: T;
+        accountNumber?: T;
+        accountNameVerified?: T;
+      };
+  rateLockedUntil?: T;
+  payment?: T;
+  payout?: T;
+  providerReference?: T;
+  failureReason?: T;
+  receiverEmailSentAt?: T;
+  sandbox?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recipients_select".
+ */
+export interface RecipientsSelect<T extends boolean = true> {
+  owner?: T;
+  country?: T;
+  fullName?: T;
+  email?: T;
+  bank?: T;
+  accountNumber?: T;
+  isDefault?: T;
+  timesUsed?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payments_select".
+ */
+export interface PaymentsSelect<T extends boolean = true> {
+  reference?: T;
+  transfer?: T;
+  sender?: T;
+  status?: T;
+  amountCny?: T;
+  currency?: T;
+  provider?: T;
+  checkoutUrl?: T;
+  expiresAt?: T;
+  providerReference?: T;
+  webhookReceived?: T;
+  webhookPayload?: T;
+  sandbox?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payouts_select".
+ */
+export interface PayoutsSelect<T extends boolean = true> {
+  reference?: T;
+  transfer?: T;
+  sender?: T;
+  country?: T;
+  status?: T;
+  amount?: T;
+  currency?: T;
+  receiverName?: T;
+  receiverAccount?: T;
+  providerReference?: T;
+  paidAt?: T;
+  receiverEmailSentAt?: T;
+  sandbox?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ledger-entries_select".
+ */
+export interface LedgerEntriesSelect<T extends boolean = true> {
+  reference?: T;
+  transfer?: T;
+  entryType?: T;
+  amount?: T;
+  currency?: T;
+  rate?: T;
+  description?: T;
+  entryDate?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings_select".
+ */
+export interface SettingsSelect<T extends boolean = true> {
+  key?: T;
+  value?: T;
+  isPublic?: T;
+  sensitive?: T;
+  description?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "receive-accounts_select".
+ */
+export interface ReceiveAccountsSelect<T extends boolean = true> {
+  region?: T;
+  currency?: T;
+  beneficiaryName?: T;
+  bankName?: T;
+  bankAddress?: T;
+  accountNumber?: T;
+  iban?: T;
+  routingNumber?: T;
+  sortCode?: T;
+  swiftBic?: T;
+  accountType?: T;
+  instructions?: T;
+  enabled?: T;
+  sortOrder?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-notices_select".
+ */
+export interface PaymentNoticesSelect<T extends boolean = true> {
+  reference?: T;
+  receiveAccount?: T;
+  senderName?: T;
+  senderEmail?: T;
+  senderCountry?: T;
+  amount?: T;
+  currency?: T;
+  receiveCurrency?: T;
+  paidAt?: T;
+  bankReference?: T;
+  note?: T;
+  consent?: T;
+  website?: T;
+  status?: T;
+  adminNote?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications_select".
+ */
+export interface NotificationsSelect<T extends boolean = true> {
+  user?: T;
+  title?: T;
+  body?: T;
+  type?: T;
+  transfer?: T;
+  read?: T;
+  link?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "transfer-events_select".
+ */
+export interface TransferEventsSelect<T extends boolean = true> {
+  transfer?: T;
+  type?: T;
+  description?: T;
+  actor?: T;
+  metadata?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -594,7 +1642,23 @@ export interface CollectionsWidget {
 export interface CollectionQueryWidget {
   data?: {
     title?: string | null;
-    relatedCollection: 'admins' | 'media' | 'folders' | 'tags';
+    relatedCollection:
+      | 'admins'
+      | 'media'
+      | 'folders'
+      | 'tags'
+      | 'users'
+      | 'countries'
+      | 'transfers'
+      | 'recipients'
+      | 'payments'
+      | 'payouts'
+      | 'ledger-entries'
+      | 'settings'
+      | 'receive-accounts'
+      | 'payment-notices'
+      | 'notifications'
+      | 'transfer-events';
     where?:
       | {
           [k: string]: unknown;
@@ -616,7 +1680,26 @@ export interface CollectionQueryWidget {
  */
 export interface ActivityWidget {
   data?: {
-    excludedCollections?: ('admins' | 'media' | 'folders' | 'tags')[] | null;
+    excludedCollections?:
+      | (
+          | 'admins'
+          | 'media'
+          | 'folders'
+          | 'tags'
+          | 'users'
+          | 'countries'
+          | 'transfers'
+          | 'recipients'
+          | 'payments'
+          | 'payouts'
+          | 'ledger-entries'
+          | 'settings'
+          | 'receive-accounts'
+          | 'payment-notices'
+          | 'notifications'
+          | 'transfer-events'
+        )[]
+      | null;
   };
   width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }

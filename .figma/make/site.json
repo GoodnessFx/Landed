@@ -1,1 +1,17 @@
-{}
+{
+  "title": "Landed | Receive bank transfers",
+  "description": "Receive bank transfers from China, the United States, Sweden, and the United Kingdom with clear local instructions.",
+  "language": "en",
+  "robots": {
+    "index": true
+  },
+  "icons": {
+    "icon": "/favicon.svg"
+  },
+  "openGraph": {
+    "image": "/og-image.png"
+  },
+  "accessibility": {
+    "addBypassLinks": true
+  }
+}

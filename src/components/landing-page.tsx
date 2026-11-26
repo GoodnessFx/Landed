@@ -1,112 +1,38 @@
 'use client'
 
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Building2,
   Check,
   ChevronDown,
-  CircleHelp,
+  Clipboard,
   Globe2,
-  HandCoins,
   Landmark,
   LockKeyhole,
-  MailCheck,
-  Menu,
-  ReceiptText,
-  ScanLine,
+  Send,
   ShieldCheck,
   UserRoundCheck,
-  X,
 } from 'lucide-react'
 import Link from 'next/link'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useEffect, useMemo, useState } from 'react'
-import { languageNames, locales, messages, resolveLocale, type Locale } from '@/i18n/config'
-import { calculateTransferQuote } from '@/lib/quote'
-
-function Brand({ inverse = false }: { inverse?: boolean }) {
-  return (
-    <Link
-      className={`inline-flex items-center gap-2.5 text-[20px] font-semibold tracking-[-0.04em] ${
-        inverse ? 'text-white' : 'text-[#111]'
-      }`}
-      href="/"
-    >
-      <span className="grid size-8 place-items-center rounded-[10px] bg-[#f4c44e] text-[17px] font-black text-[#111]">
-        L
-      </span>
-      <span>Landed</span>
-      <span className="font-cjk text-[16px] font-medium tracking-normal opacity-60">落地</span>
-    </Link>
-  )
-}
-
-function LanguageSelect({
-  locale,
-  onChange,
-  inverse = false,
-}: {
-  locale: Locale
-  onChange: (locale: Locale) => void
-  inverse?: boolean
-}) {
-  return (
-    <label
-      className={`relative inline-flex items-center ${inverse ? 'text-white' : 'text-[#30302d]'}`}
-    >
-      <Globe2 aria-hidden="true" className="pointer-events-none absolute start-3 size-4" />
-      <span className="sr-only">{messages[locale]['language.label']}</span>
-      <select
-        aria-label={messages[locale]['language.label']}
-        className={`h-11 max-w-40 appearance-none rounded-full border bg-transparent ps-9 pe-8 text-sm font-medium outline-none transition focus:border-[#f4c44e] ${
-          inverse
-            ? 'border-white/20 hover:border-white/40'
-            : 'border-[#deded9] hover:border-[#bdbdb7]'
-        }`}
-        onChange={(event) => onChange(event.target.value as Locale)}
-        value={locale}
-      >
-        {locales.map((item) => (
-          <option className="text-[#111]" key={item} value={item}>
-            {languageNames[item]}
-          </option>
-        ))}
-      </select>
-      <ChevronDown
-        aria-hidden="true"
-        className="pointer-events-none absolute end-3 size-4 opacity-60"
-      />
-    </label>
-  )
-}
+import { motion, useReducedMotion } from 'motion/react'
+import { PublicShell } from '@/components/public-shell'
+import { useLocale } from '@/components/locale-provider'
+import { RECEIVING_REGIONS } from '@/lib/receiving-regions'
 
 function SectionHeading({
   kicker,
   title,
   centered = false,
-  inverse = false,
 }: {
   kicker: string
   title: string
   centered?: boolean
-  inverse?: boolean
 }) {
   return (
     <div className={centered ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}>
-      <p
-        className={`text-xs font-semibold tracking-[0.16em] uppercase ${
-          inverse ? 'text-[#f4c44e]' : 'text-[#8a6a16]'
-        }`}
-      >
-        {kicker}
-      </p>
-      <h2
-        className={`mt-4 text-3xl leading-[1.06] font-semibold tracking-[-0.045em] text-balance sm:text-4xl lg:text-[46px] ${
-          inverse ? 'text-white' : 'text-[#111]'
-        }`}
-      >
+      <p className="text-xs font-semibold tracking-[0.16em] text-[#8a6a16] uppercase">{kicker}</p>
+      <h2 className="mt-4 text-3xl leading-[1.06] font-semibold tracking-[-0.045em] text-balance sm:text-4xl lg:text-[46px]">
         {title}
       </h2>
     </div>
@@ -114,135 +40,26 @@ function SectionHeading({
 }
 
 export function LandingPage() {
+  const { messages: t } = useLocale()
   const reducedMotion = useReducedMotion()
-  const [locale, setLocale] = useState<Locale>('zh-CN')
-  const [mobileMenu, setMobileMenu] = useState(false)
-  const [amount, setAmount] = useState('1000')
-  const t = messages[locale]
-
-  useEffect(() => {
-    const savedLocale = window.localStorage.getItem('landed-locale')
-    const nextLocale = resolveLocale(savedLocale || window.navigator.language)
-    setLocale(nextLocale)
-    document.documentElement.lang = nextLocale
-    document.documentElement.dir = nextLocale === 'ar' ? 'rtl' : 'ltr'
-  }, [])
-
-  const changeLocale = (nextLocale: Locale) => {
-    setLocale(nextLocale)
-    window.localStorage.setItem('landed-locale', nextLocale)
-    document.documentElement.lang = nextLocale
-    document.documentElement.dir = nextLocale === 'ar' ? 'rtl' : 'ltr'
-  }
-
-  const parsedAmount = Math.max(0, Number(amount) || 0)
-  const quote = calculateTransferQuote({ amountCny: parsedAmount })
-  const fee = quote.feeCny
-  const payout = quote.payoutAmount
-  const currency = useMemo(
-    () => ({
-      cny: new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency: 'CNY',
-        maximumFractionDigits: 2,
-      }),
-      ngn: new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency: 'NGN',
-        maximumFractionDigits: 0,
-      }),
-      rate: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
-    }),
-    [locale],
-  )
+  const steps = [
+    { icon: Globe2, title: t['steps.1.title'], body: t['steps.1.body'] },
+    { icon: Clipboard, title: t['steps.2.title'], body: t['steps.2.body'] },
+    { icon: Send, title: t['steps.3.title'], body: t['steps.3.body'] },
+  ]
+  const trust = [
+    { icon: Landmark, title: t['trust.1.title'], body: t['trust.1.body'] },
+    { icon: LockKeyhole, title: t['trust.2.title'], body: t['trust.2.body'] },
+    { icon: ShieldCheck, title: t['trust.3.title'], body: t['trust.3.body'] },
+    { icon: UserRoundCheck, title: t['trust.4.title'], body: t['trust.4.body'] },
+  ]
 
   return (
-    <div id="top" className="bg-white">
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0c0c0c]/95 text-white backdrop-blur-md">
-        <div className="mx-auto flex h-18 max-w-[1240px] items-center justify-between px-5 sm:px-8">
-          <Brand inverse />
-
-          <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
-            {[
-              ['#how', t['nav.how']],
-              ['#fees', t['nav.fees']],
-              ['#safety', t['nav.safety']],
-              ['#faq', t['nav.support']],
-            ].map(([href, label]) => (
-              <a
-                className="text-sm font-medium text-white/65 transition hover:text-white"
-                href={href}
-                key={href}
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="hidden items-center gap-3 sm:flex">
-            <LanguageSelect inverse locale={locale} onChange={changeLocale} />
-            <Link
-              className="inline-flex h-11 items-center justify-center rounded-full border border-white/25 px-5 text-sm font-semibold transition hover:border-white hover:bg-white hover:text-[#111]"
-              href="/send"
-            >
-              {t['action.google']}
-            </Link>
-          </div>
-
-          <button
-            aria-expanded={mobileMenu}
-            aria-label={mobileMenu ? t['a11y.closeMenu'] : t['a11y.openMenu']}
-            className="grid size-11 place-items-center rounded-full border border-white/20 sm:hidden"
-            onClick={() => setMobileMenu((open) => !open)}
-            type="button"
-          >
-            {mobileMenu ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
-        </div>
-
-        <AnimatePresence>
-          {mobileMenu && (
-            <motion.div
-              animate={{ height: 'auto', opacity: 1 }}
-              className="overflow-hidden border-t border-white/10 bg-[#0c0c0c] px-5 sm:hidden"
-              exit={{ height: 0, opacity: 0 }}
-              initial={{ height: 0, opacity: 0 }}
-            >
-              <nav className="flex flex-col gap-1 py-4">
-                {[
-                  ['#how', t['nav.how']],
-                  ['#fees', t['nav.fees']],
-                  ['#safety', t['nav.safety']],
-                  ['#faq', t['nav.support']],
-                ].map(([href, label]) => (
-                  <a
-                    className="rounded-xl px-3 py-3 text-sm font-medium text-white/75 hover:bg-white/5 hover:text-white"
-                    href={href}
-                    key={href}
-                    onClick={() => setMobileMenu(false)}
-                  >
-                    {label}
-                  </a>
-                ))}
-                <div className="mt-3 flex flex-col gap-3 border-t border-white/10 pt-4">
-                  <LanguageSelect inverse locale={locale} onChange={changeLocale} />
-                  <Link
-                    className="inline-flex h-12 items-center justify-center rounded-full bg-[#f4c44e] px-5 text-sm font-semibold text-[#111]"
-                    href="/send"
-                  >
-                    {t['action.start']}
-                  </Link>
-                </div>
-              </nav>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
-
+    <PublicShell>
       <main>
         <section className="surface-grid relative overflow-hidden bg-[#0c0c0c] text-white">
-          <div className="pointer-events-none absolute -end-24 top-24 size-72 rounded-full bg-[#f4c44e]/10 blur-3xl" />
-          <div className="pointer-events-none absolute start-[48%] top-32 hidden size-24 rotate-12 rounded-[28px] border border-white/10 lg:block" />
+          <div className="pointer-events-none absolute -end-24 top-20 size-80 rounded-full bg-[#f4c44e]/10 blur-3xl" />
+          <div className="pointer-events-none absolute start-[52%] top-28 hidden size-24 rotate-12 rounded-[28px] border border-white/10 lg:block" />
           <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-14 px-5 py-18 sm:px-8 sm:py-24 lg:grid-cols-[1.04fr_.96fr] lg:items-center lg:gap-20 lg:py-28">
             <motion.div
               className="min-w-0"
@@ -255,61 +72,112 @@ export function LandingPage() {
                 <span className="size-1.5 rounded-full bg-[#f4c44e]" />
                 {t['hero.eyebrow']}
               </div>
-              <h1 className="max-w-[720px] text-[46px] leading-[0.98] font-semibold tracking-[-0.055em] text-balance sm:text-6xl lg:text-[76px]">
-                <span className="text-[#f4c44e]">{t['hero.title']}</span>
+              <h1 className="max-w-[740px] text-[46px] leading-[0.98] font-semibold tracking-[-0.055em] text-balance sm:text-6xl lg:text-[76px]">
+                {t['hero.title']}
               </h1>
               <p className="mt-7 max-w-[600px] text-[17px] leading-7 text-white/62 sm:text-lg">
                 {t['hero.body']}
               </p>
-
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
                   className="button-press inline-flex h-13 items-center justify-center gap-3 rounded-full bg-[#f4c44e] px-6 text-sm font-semibold text-[#111] transition hover:bg-[#ffda75]"
-                  href="/send"
+                  href="/receive"
                 >
-                  {t['action.start']}
-                  <ArrowRight aria-hidden="true" className="size-4" />
+                  {t['action.receive']}
+                  <ArrowRight className="size-4" />
                 </Link>
                 <a
                   className="inline-flex h-13 items-center justify-center gap-2 rounded-full border border-white/20 px-6 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/5"
                   href="#how"
                 >
                   {t['action.how']}
-                  <ArrowUpRight aria-hidden="true" className="size-4" />
+                  <ArrowUpRight className="size-4" />
                 </a>
               </div>
-
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/60">
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/55">
                 <span className="inline-flex items-center gap-2">
-                  <LockKeyhole className="size-3.5 text-[#f4c44e]" />
+                  <Landmark className="size-3.5 text-[#f4c44e]" />
                   {t['hero.note']}
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <span className="size-1.5 rounded-full bg-[#f4c44e]" />
-                  {t['status.sandbox']}
+                  <ShieldCheck className="size-3.5 text-[#f4c44e]" />
+                  {t['receive.manualVerification']}
                 </span>
               </div>
             </motion.div>
 
-            <RateCalculator
-              amount={amount}
-              currency={currency}
-              effectiveRate={quote.effectiveRate}
-              fee={fee}
-              onAmountChange={setAmount}
-              payout={payout}
-              reducedMotion={Boolean(reducedMotion)}
-              t={t}
-            />
+            <motion.div
+              className="relative min-w-0"
+              initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+              transition={{ delay: 0.08, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              viewport={{ once: true }}
+              whileInView={{ opacity: 1, y: 0 }}
+            >
+              <div className="absolute -end-3 -top-3 size-20 rounded-[24px] border border-[#f4c44e]/40" />
+              <div className="relative overflow-hidden rounded-[28px] bg-[#f7f3e8] p-6 text-[#111] sm:p-8">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold tracking-[0.14em] text-[#8a6a16] uppercase">
+                      {t['hero.cardKicker']}
+                    </p>
+                    <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em]">
+                      {t['hero.cardTitle']}
+                    </h2>
+                  </div>
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#f4c44e]">
+                    <Landmark className="size-5" />
+                  </span>
+                </div>
+                <div className="mt-8 grid grid-cols-4 gap-2">
+                  {['CNY', 'USD', 'EUR', 'GBP'].map((currency) => (
+                    <div
+                      className="rounded-xl border border-[#ded8ca] bg-white px-2 py-3 text-center text-xs font-bold"
+                      key={currency}
+                    >
+                      {currency}
+                    </div>
+                  ))}
+                </div>
+                <div className="my-7 h-px bg-[#dcd6c8]" />
+                <div className="space-y-5">
+                  {[
+                    [t['hero.cardInstructions'], t['hero.cardInstructionsBody']],
+                    [t['hero.cardNotice'], t['hero.cardNoticeBody']],
+                    [t['hero.cardVerified'], t['hero.cardVerifiedBody']],
+                  ].map(([title, body], index) => (
+                    <div className="flex items-start gap-3" key={title}>
+                      <span
+                        className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
+                          index === 2 ? 'bg-[#111] text-[#f4c44e]' : 'bg-[#f4c44e] text-[#111]'
+                        }`}
+                      >
+                        {index === 2 ? <Check className="size-3.5" /> : index + 1}
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold">{title}</p>
+                        <p className="mt-1 text-xs leading-5 text-[#666660]">{body}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <Link
+                  className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#111] text-sm font-semibold text-white transition hover:bg-[#2b2b2b]"
+                  href="/receive"
+                >
+                  {t['action.receive']}
+                  <ArrowRight className="size-4" />
+                </Link>
+              </div>
+            </motion.div>
           </div>
         </section>
 
         <section className="bg-[#f4c44e] text-[#111]">
           <div className="mx-auto grid max-w-[1240px] divide-y divide-black/15 px-5 sm:px-8 md:grid-cols-3 md:divide-x md:divide-y-0">
             {[
-              { icon: ReceiptText, label: t['movement.1'], meta: 'CNY' },
-              { icon: HandCoins, label: t['movement.2'], meta: 'Landed' },
-              { icon: Landmark, label: t['movement.3'], meta: 'NGN' },
+              { icon: Globe2, label: t['movement.1'], meta: '01' },
+              { icon: Building2, label: t['movement.2'], meta: '02' },
+              { icon: ShieldCheck, label: t['movement.3'], meta: '03' },
             ].map((item) => (
               <div
                 className="flex items-center gap-4 py-6 md:px-7 md:first:ps-0 md:last:pe-0"
@@ -329,11 +197,7 @@ export function LandingPage() {
           <div className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 sm:py-28">
             <SectionHeading centered kicker={t['steps.kicker']} title={t['steps.title']} />
             <div className="mt-14 grid gap-4 lg:grid-cols-3">
-              {[
-                { icon: ReceiptText, title: t['steps.1.title'], body: t['steps.1.body'] },
-                { icon: ScanLine, title: t['steps.2.title'], body: t['steps.2.body'] },
-                { icon: MailCheck, title: t['steps.3.title'], body: t['steps.3.body'] },
-              ].map((step, index) => (
+              {steps.map((step, index) => (
                 <motion.article
                   className="group relative overflow-hidden rounded-[24px] border border-[#e6e3dc] bg-white p-7 transition hover:-translate-y-1 hover:border-[#c9c4b8] sm:p-8"
                   initial={reducedMotion ? false : { opacity: 0, y: 14 }}
@@ -343,7 +207,7 @@ export function LandingPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                 >
                   <div className="flex items-start justify-between">
-                    <span className="grid size-12 place-items-center rounded-2xl bg-[#fff4cc] text-[#111]">
+                    <span className="grid size-12 place-items-center rounded-2xl bg-[#fff4cc]">
                       <step.icon className="size-5" strokeWidth={1.8} />
                     </span>
                     <span className="money text-sm font-semibold text-[#b4afa4]">0{index + 1}</span>
@@ -359,63 +223,36 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="bg-[#f4f1ea]" id="fees">
-          <div className="mx-auto grid max-w-[1240px] gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:items-center lg:gap-24">
-            <div>
-              <SectionHeading kicker={t['movement.kicker']} title={t['movement.title']} />
-              <p className="mt-6 max-w-xl text-base leading-7 text-[#62625d]">
-                {t['movement.body']}
-              </p>
-              <Link
-                className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#111] underline decoration-[#f4c44e] decoration-2 underline-offset-4"
-                href="/send"
-              >
-                {t['action.start']}
-                <ArrowRight className="size-4" />
-              </Link>
-            </div>
-
-            <div className="relative">
-              <div className="absolute -inset-3 rounded-[32px] border border-dashed border-[#d7d1c4]" />
-              <div className="relative overflow-hidden rounded-[26px] bg-[#0c0c0c] p-6 text-white sm:p-8">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold tracking-[0.14em] text-white/60 uppercase">
-                    Landed transfer
+        <section className="bg-[#f4f1ea]" id="regions">
+          <div className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 sm:py-28">
+            <SectionHeading kicker={t['receive.regionsKicker']} title={t['receive.regionsTitle']} />
+            <p className="mt-5 max-w-xl text-base leading-7 text-[#62625d]">
+              {t['receive.regionsBody']}
+            </p>
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {RECEIVING_REGIONS.map((region) => (
+                <Link
+                  className="group min-w-0 rounded-[24px] border border-[#dfdbd2] bg-white p-6 transition hover:-translate-y-1 hover:border-[#b58b1f]"
+                  href={`/receive?region=${region.id}`}
+                  key={region.id}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="grid size-11 place-items-center rounded-2xl bg-[#f4c44e] text-xs font-bold">
+                      {region.countryCode}
+                    </span>
+                    <ArrowUpRight className="size-5 text-[#99938a] transition group-hover:text-[#111]" />
+                  </div>
+                  <h3 className="mt-8 text-xl font-semibold tracking-[-0.03em]">
+                    {t[region.nameKey]}
+                  </h3>
+                  <p className="mt-1 text-xs font-semibold text-[#8a6a16]">
+                    {region.id === 'sweden' ? 'SEPA · EUR / SEK' : region.currency}
                   </p>
-                  <span className="rounded-full bg-[#f4c44e] px-3 py-1 text-[11px] font-bold text-[#111]">
-                    01
-                  </span>
-                </div>
-                <div className="mt-10 flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-xs text-white/60">You pay</p>
-                    <p className="money mt-2 text-3xl font-semibold tracking-[-0.04em]">¥ 1,000</p>
-                  </div>
-                  <ArrowRight className="size-5 text-[#f4c44e]" />
-                  <div className="text-end">
-                    <p className="text-xs text-white/60">They receive</p>
-                    <p className="money mt-2 text-3xl font-semibold tracking-[-0.04em] text-[#f4c44e]">
-                      ₦ 99,792
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-10 grid grid-cols-3 gap-2 border-t border-white/10 pt-6 text-center text-xs">
-                  {['Confirmed', 'Paid', 'Delivered'].map((label, index) => (
-                    <div key={label}>
-                      <span
-                        className={`mx-auto grid size-7 place-items-center rounded-full ${
-                          index === 0
-                            ? 'bg-[#f4c44e] text-[#111]'
-                            : 'border border-white/20 text-white/55'
-                        }`}
-                      >
-                        {index === 0 ? <Check className="size-3.5" /> : index + 1}
-                      </span>
-                      <p className="mt-2 text-white/60">{label}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                  <p className="mt-4 text-sm leading-6 text-[#666660]">
+                    {t[region.descriptionKey]}
+                  </p>
+                </Link>
+              ))}
             </div>
           </div>
         </section>
@@ -435,14 +272,8 @@ export function LandingPage() {
                   </div>
                 </div>
               </div>
-
               <div className="grid gap-px overflow-hidden rounded-[24px] border border-[#e6e3dc] bg-[#e6e3dc] sm:grid-cols-2">
-                {[
-                  { icon: ReceiptText, title: t['trust.1.title'], body: t['trust.1.body'] },
-                  { icon: LockKeyhole, title: t['trust.2.title'], body: t['trust.2.body'] },
-                  { icon: Building2, title: t['trust.3.title'], body: t['trust.3.body'] },
-                  { icon: CircleHelp, title: t['trust.4.title'], body: t['trust.4.body'] },
-                ].map((item) => (
+                {trust.map((item) => (
                   <article className="bg-white p-6 sm:p-7" key={item.title}>
                     <item.icon className="size-5 text-[#8a6a16]" strokeWidth={1.8} />
                     <h3 className="mt-6 text-lg font-semibold tracking-[-0.025em]">{item.title}</h3>
@@ -479,194 +310,22 @@ export function LandingPage() {
           <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-7 px-5 py-12 sm:px-8 md:flex-row md:items-center">
             <div>
               <p className="text-xs font-bold tracking-[0.14em] uppercase opacity-60">
-                {t['status.sandbox']}
+                {t['cta.eyebrow']}
               </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
-                {t['steps.title']}
+              <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
+                {t['cta.title']}
               </h2>
             </div>
             <Link
               className="button-press inline-flex h-13 shrink-0 items-center justify-center gap-3 rounded-full bg-[#111] px-6 text-sm font-semibold text-white transition hover:bg-[#2a2a2a]"
-              href="/send"
+              href="/receive"
             >
-              {t['action.start']}
+              {t['action.receive']}
               <ArrowRight className="size-4" />
             </Link>
           </div>
         </section>
       </main>
-
-      <footer className="bg-[#0c0c0c] text-white" id="footer">
-        <div className="mx-auto max-w-[1240px] px-5 py-12 sm:px-8">
-          <div className="flex flex-col justify-between gap-10 sm:flex-row">
-            <div>
-              <Brand inverse />
-              <p className="mt-4 max-w-xs text-sm leading-6 text-white/60">{t['footer.tagline']}</p>
-            </div>
-            <div className="flex flex-col items-start gap-5 sm:items-end">
-              <LanguageSelect inverse locale={locale} onChange={changeLocale} />
-              <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/60">
-                <a className="transition hover:text-white" href="#fees">
-                  {t['footer.company']}
-                </a>
-                <a className="transition hover:text-white" href="#footer">
-                  {t['footer.terms']}
-                </a>
-                <a className="transition hover:text-white" href="#footer">
-                  {t['footer.privacy']}
-                </a>
-                <a className="transition hover:text-white" href="#footer">
-                  {t['footer.refunds']}
-                </a>
-                <a className="transition hover:text-white" href="#safety">
-                  {t['footer.aml']}
-                </a>
-              </nav>
-            </div>
-          </div>
-          <div className="mt-10 flex items-center justify-between border-t border-white/10 pt-6">
-            <p className="text-xs text-white/60">{t['footer.rights']}</p>
-            <a
-              aria-label={t['a11y.admin']}
-              className="size-2.5 rounded-full border border-white/25 transition hover:border-[#f4c44e] hover:bg-[#f4c44e]"
-              href="/admin"
-            />
-          </div>
-        </div>
-      </footer>
-    </div>
-  )
-}
-
-function RateCalculator({
-  amount,
-  currency,
-  effectiveRate,
-  fee,
-  onAmountChange,
-  payout,
-  reducedMotion,
-  t,
-}: {
-  amount: string
-  currency: { cny: Intl.NumberFormat; ngn: Intl.NumberFormat; rate: Intl.NumberFormat }
-  effectiveRate: number
-  fee: number
-  onAmountChange: (amount: string) => void
-  payout: number
-  reducedMotion: boolean
-  t: Record<string, string>
-}) {
-  const parsedAmount = Math.max(0, Number(amount) || 0)
-
-  return (
-    <motion.div
-      className="relative min-w-0"
-      initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-      transition={{ delay: 0.08, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      viewport={{ once: true }}
-      whileInView={{ opacity: 1, y: 0 }}
-    >
-      <div className="absolute -end-3 -top-3 size-20 rounded-[24px] border border-[#f4c44e]/40" />
-      <div className="relative rounded-[28px] bg-[#f7f3e8] p-5 text-[#111] sm:p-7">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.14em] text-[#8a6a16] uppercase">
-              {t['calculator.kicker']}
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em]">
-              {t['calculator.title']}
-            </h2>
-          </div>
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#f4c44e]">
-            <ArrowDown className="size-4" />
-          </span>
-        </div>
-
-        <label className="mt-7 block">
-          <span className="field-label">{t['calculator.country']}</span>
-          <span className="relative mt-2 flex h-13 items-center rounded-2xl border border-[#dcd6c8] bg-white px-4">
-            <span className="pointer-events-none absolute start-4 grid size-7 place-items-center rounded-full bg-[#f1eee6] text-[11px] font-bold">
-              NG
-            </span>
-            <select
-              aria-label={t['calculator.country']}
-              className="h-full w-full appearance-none bg-transparent ps-11 pe-8 font-medium outline-none"
-              defaultValue="NG"
-            >
-              <option value="NG">{t['country.ng']}</option>
-            </select>
-            <ChevronDown
-              aria-hidden="true"
-              className="pointer-events-none absolute end-4 size-4 text-[#666660]"
-            />
-          </span>
-        </label>
-
-        <label className="mt-5 block">
-          <span className="field-label">{t['calculator.send']}</span>
-          <span className="mt-2 flex h-16 items-center rounded-2xl border border-[#dcd6c8] bg-white px-4 transition focus-within:border-[#b58b1f] focus-within:ring-3 focus-within:ring-[#f4c44e]/25">
-            <input
-              className="money min-w-0 flex-1 bg-transparent text-2xl font-semibold tracking-[-0.03em] outline-none"
-              inputMode="decimal"
-              min="0"
-              onChange={(event) => onAmountChange(event.target.value.replace(/[^\d.]/g, ''))}
-              value={amount}
-            />
-            <span className="ms-3 rounded-lg bg-[#f1eee6] px-2.5 py-1.5 text-sm font-semibold">
-              CNY
-            </span>
-          </span>
-        </label>
-
-        <div className="my-5 flex items-center gap-3">
-          <span className="h-px flex-1 bg-[#dcd6c8]" />
-          <span className="grid size-8 place-items-center rounded-full border border-[#dcd6c8] bg-[#f7f3e8] text-[#666660]">
-            <ArrowDown className="size-4" />
-          </span>
-          <span className="h-px flex-1 bg-[#dcd6c8]" />
-        </div>
-
-        <div className="rounded-[18px] bg-[#f4c44e] p-4">
-          <p className="text-xs font-semibold text-black/55">{t['calculator.gets']}</p>
-          <p className="money mt-1 text-3xl font-semibold tracking-[-0.04em]" dir="ltr">
-            {currency.ngn.format(payout)}
-          </p>
-        </div>
-
-        <dl className="mt-5 space-y-3 border-b border-[#dcd6c8] pb-5 text-sm">
-          <div className="flex justify-between gap-4">
-            <dt className="text-[#6a6a64]">{t['calculator.rate']}</dt>
-            <dd className="money font-medium" dir="ltr">
-              1 CNY = {currency.rate.format(effectiveRate)} NGN
-            </dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-[#6a6a64]">{t['calculator.fee']}</dt>
-            <dd className="money font-medium" dir="ltr">
-              {currency.cny.format(fee)}
-            </dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="font-semibold">{t['calculator.total']}</dt>
-            <dd className="money font-semibold" dir="ltr">
-              {currency.cny.format(parsedAmount + fee)}
-            </dd>
-          </div>
-        </dl>
-
-        <Link
-          className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#111] text-sm font-semibold text-white transition hover:bg-[#2b2b2b]"
-          href="/send"
-        >
-          {t['action.start']}
-          <ArrowRight className="size-4" />
-        </Link>
-        <p className="mt-3 flex items-center justify-center gap-2 text-center text-[11px] leading-4 text-[#666660]">
-          <LockKeyhole className="size-3 shrink-0" />
-          {t['calculator.lock']}
-        </p>
-      </div>
-    </motion.div>
+    </PublicShell>
   )
 }

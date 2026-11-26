@@ -12,7 +12,7 @@ export const Notifications: CollectionConfig = {
       if (req.user) return { user: { equals: req.user.id } }
       return false
     },
-    create: ({ req }) => !!req.user || req.user?.collection === 'admins',
+    create: ({ req }) => Boolean(req.user),
     update: ({ req }) => {
       if (req.user?.collection === 'admins') return true
       if (req.user) return { user: { equals: req.user.id } }

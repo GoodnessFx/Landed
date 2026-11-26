@@ -39,12 +39,43 @@ export const messages: Record<Locale, Messages> = {
   ko,
 }
 
-export function resolveLocale(value?: string | null): Locale {
-  if (!value) return 'zh-CN'
-  const normalized = value.toLowerCase()
+export function matchLocale(value?: string | null): Locale | undefined {
+  if (!value) return undefined
+  const normalized = value.toLowerCase().replace('_', '-')
+  if (normalized.startsWith('zh-hans') || normalized === 'zh-cn') return 'zh-CN'
+  if (normalized.startsWith('zh-hant')) return 'zh-TW'
   return (
     locales.find((locale) => locale.toLowerCase() === normalized) ??
-    locales.find((locale) => normalized.startsWith(locale.split('-')[0].toLowerCase())) ??
-    'zh-CN'
+    locales.find((locale) => normalized.startsWith(`${locale.split('-')[0].toLowerCase()}-`))
   )
+}
+
+export function resolveLocale(value?: string | null, fallback: Locale = 'en'): Locale {
+  return matchLocale(value) ?? fallback
+}
+
+const REGION_LOCALES: Record<string, Locale> = {
+  'Asia/Shanghai': 'zh-CN',
+  'Asia/Chongqing': 'zh-CN',
+  'Asia/Hong_Kong': 'zh-CN',
+  'Asia/Macau': 'zh-CN',
+  'Asia/Urumqi': 'zh-CN',
+  'Asia/Taipei': 'zh-TW',
+  'Europe/Stockholm': 'sv',
+  'Europe/London': 'en',
+  'America/New_York': 'en',
+  'America/Chicago': 'en',
+  'America/Denver': 'en',
+  'America/Los_Angeles': 'en',
+  'America/Anchorage': 'en',
+  'Pacific/Honolulu': 'en',
+}
+
+export function detectDeviceLocale(timeZone?: string, languages: readonly string[] = []): Locale {
+  if (timeZone && REGION_LOCALES[timeZone]) return REGION_LOCALES[timeZone]
+  for (const language of languages) {
+    const locale = matchLocale(language)
+    if (locale) return locale
+  }
+  return 'en'
 }
