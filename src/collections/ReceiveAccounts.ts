@@ -13,6 +13,7 @@ const REGION_REQUIRED_FIELDS = {
   us: ['routingNumber', 'swiftBic', 'accountType'],
   sweden: ['iban', 'swiftBic'],
   uk: ['iban', 'sortCode', 'swiftBic'],
+  swift: ['swiftBic'],
 } as const
 
 const COMMON_REQUIRED_FIELDS = [
@@ -83,6 +84,7 @@ export const ReceiveAccounts: CollectionConfig = {
         { label: 'United States', value: 'us' },
         { label: 'Sweden / SEPA', value: 'sweden' },
         { label: 'United Kingdom', value: 'uk' },
+        { label: 'International / SWIFT', value: 'swift' },
       ],
     },
     {
@@ -96,8 +98,8 @@ export const ReceiveAccounts: CollectionConfig = {
         { label: 'GBP', value: 'GBP' },
       ],
       admin: {
-        readOnly: true,
-        description: 'Set automatically from the receiving region.',
+        description:
+          'Set automatically for regional accounts. Choose the settlement currency for International / SWIFT.',
       },
     },
     {

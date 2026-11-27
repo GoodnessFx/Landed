@@ -29,6 +29,13 @@ export const RECEIVING_REGIONS = [
     nameKey: 'region.uk',
     descriptionKey: 'region.uk.description',
   },
+  {
+    id: 'swift',
+    countryCode: 'SWIFT',
+    currency: 'SWIFT',
+    nameKey: 'region.swift',
+    descriptionKey: 'region.swift.description',
+  },
 ] as const
 
 export type ReceivingRegion = (typeof RECEIVING_REGIONS)[number]['id']
@@ -48,6 +55,7 @@ export function detectReceivingRegion(timeZone?: string): ReceivingRegion {
 
 export function senderCurrencies(region: ReceivingRegion): string[] {
   if (region === 'sweden') return ['EUR', 'SEK']
+  if (region === 'swift') return ['CHF', 'IRR', 'RUB', 'CNY', 'USD', 'EUR', 'GBP']
   return [RECEIVING_REGIONS.find((item) => item.id === region)?.currency ?? 'CNY']
 }
 

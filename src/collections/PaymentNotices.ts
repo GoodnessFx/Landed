@@ -13,6 +13,7 @@ const REGION_CURRENCIES = {
   us: ['USD'],
   sweden: ['SEK', 'EUR'],
   uk: ['GBP'],
+  swift: ['CHF', 'IRR', 'RUB', 'CNY', 'USD', 'EUR', 'GBP'],
 } as const
 
 export const PaymentNotices: CollectionConfig = {
@@ -135,6 +136,9 @@ export const PaymentNotices: CollectionConfig = {
         { label: 'SEK', value: 'SEK' },
         { label: 'EUR', value: 'EUR' },
         { label: 'GBP', value: 'GBP' },
+        { label: 'CHF', value: 'CHF' },
+        { label: 'IRR', value: 'IRR' },
+        { label: 'RUB', value: 'RUB' },
       ],
     },
     {

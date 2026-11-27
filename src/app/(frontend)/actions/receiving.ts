@@ -7,9 +7,10 @@ const REGION_CURRENCIES = {
   us: ['USD'],
   sweden: ['SEK', 'EUR'],
   uk: ['GBP'],
+  swift: ['CHF', 'IRR', 'RUB', 'CNY', 'USD', 'EUR', 'GBP'],
 } as const
 
-const SENDER_CURRENCIES = new Set(['CNY', 'USD', 'SEK', 'EUR', 'GBP'])
+const SENDER_CURRENCIES = new Set(['CNY', 'USD', 'SEK', 'EUR', 'GBP', 'CHF', 'IRR', 'RUB'])
 
 function cleanString(value: unknown, maxLength: number) {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : ''

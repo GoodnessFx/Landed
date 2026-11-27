@@ -826,9 +826,9 @@ export interface Setting {
  */
 export interface ReceiveAccount {
   id: string;
-  region: 'china' | 'us' | 'sweden' | 'uk';
+  region: 'china' | 'us' | 'sweden' | 'uk' | 'swift';
   /**
-   * Set automatically from the receiving region.
+   * Set automatically for regional accounts. Choose the settlement currency for International / SWIFT.
    */
   currency: 'CNY' | 'USD' | 'EUR' | 'GBP';
   beneficiaryName: string;
@@ -899,7 +899,7 @@ export interface PaymentNotice {
    */
   senderCountry: string;
   amount: number;
-  currency: 'CNY' | 'USD' | 'SEK' | 'EUR' | 'GBP';
+  currency: 'CNY' | 'USD' | 'SEK' | 'EUR' | 'GBP' | 'CHF' | 'IRR' | 'RUB';
   /**
    * Derived from the selected receiving account.
    */

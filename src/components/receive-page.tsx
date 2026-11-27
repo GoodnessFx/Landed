@@ -192,12 +192,81 @@ function PaymentNoticeForm({
   const [reference, setReference] = useState<string | null>(null)
   const [errors, setErrors] = useState<string[]>([])
   const [submitError, setSubmitError] = useState('')
+  const [draftReady, setDraftReady] = useState(false)
+  const draftKey = `landed-receive-draft:${account.id}`
+  const currencyOptions = useMemo(() => {
+    const options = senderCurrencies(region)
+    if (region === 'swift' && !options.includes(account.currency)) {
+      return [account.currency, ...options]
+    }
+    return options
+  }, [account.currency, region])
 
   useEffect(() => {
     const today = new Date()
     today.setMinutes(today.getMinutes() - today.getTimezoneOffset())
-    setPaidAt(today.toISOString().slice(0, 10))
-  }, [])
+    const defaultDate = today.toISOString().slice(0, 10)
+
+    try {
+      const saved = sessionStorage.getItem(draftKey)
+      if (saved) {
+        const draft = JSON.parse(saved)
+        setSenderName(typeof draft.senderName === 'string' ? draft.senderName : '')
+        setSenderEmail(typeof draft.senderEmail === 'string' ? draft.senderEmail : '')
+        setSenderCountry(typeof draft.senderCountry === 'string' ? draft.senderCountry : '')
+        setAmount(typeof draft.amount === 'string' ? draft.amount : '')
+        setCurrency(
+          typeof draft.currency === 'string' && currencyOptions.includes(draft.currency)
+            ? draft.currency
+            : account.currency,
+        )
+        setPaidAt(typeof draft.paidAt === 'string' && draft.paidAt ? draft.paidAt : defaultDate)
+        setBankReference(typeof draft.bankReference === 'string' ? draft.bankReference : '')
+        setNote(typeof draft.note === 'string' ? draft.note : '')
+        setConsent(draft.consent === true)
+      } else {
+        setPaidAt(defaultDate)
+      }
+    } catch {
+      setPaidAt(defaultDate)
+    } finally {
+      setDraftReady(true)
+    }
+  }, [account.currency, currencyOptions, draftKey])
+
+  useEffect(() => {
+    if (!draftReady) return
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({
+          senderName,
+          senderEmail,
+          senderCountry,
+          amount,
+          currency,
+          paidAt,
+          bankReference,
+          note,
+          consent,
+        }),
+      )
+    } catch {
+      // The form still works when browser storage is unavailable.
+    }
+  }, [
+    amount,
+    bankReference,
+    consent,
+    currency,
+    draftKey,
+    draftReady,
+    note,
+    paidAt,
+    senderCountry,
+    senderEmail,
+    senderName,
+  ])
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -220,6 +289,11 @@ function PaymentNoticeForm({
           website,
         })
         if (result.ok) {
+          try {
+            sessionStorage.removeItem(draftKey)
+          } catch {
+            // Ignore storage failures after a successful submission.
+          }
           if (result.reference) setReference(result.reference)
           return
         }
@@ -283,6 +357,7 @@ function PaymentNoticeForm({
         <div>
           <h2 className="text-xl font-semibold tracking-[-0.03em]">{t['notice.title']}</h2>
           <p className="mt-1 text-xs leading-5 text-[#666660]">{t['notice.intro']}</p>
+          <p className="mt-2 text-[11px] leading-5 text-[#777770]">{t['notice.resumeHint']}</p>
         </div>
       </div>
       <div className="mt-7 grid gap-5 sm:grid-cols-2">
@@ -347,7 +422,7 @@ function PaymentNoticeForm({
             required
             value={currency}
           >
-            {senderCurrencies(region).map((item) => (
+            {currencyOptions.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
@@ -440,7 +515,21 @@ export function ReceivePage() {
     const requested = new URLSearchParams(window.location.search).get('region')
     if (isReceivingRegion(requested)) {
       setRegion(requested)
+      try {
+        sessionStorage.setItem('landed-receive-region', requested)
+      } catch {
+        // Region selection still works when browser storage is unavailable.
+      }
       return
+    }
+    try {
+      const saved = sessionStorage.getItem('landed-receive-region')
+      if (isReceivingRegion(saved)) {
+        setRegion(saved)
+        return
+      }
+    } catch {
+      // Fall through to device-region detection.
     }
     try {
       setRegion(detectReceivingRegion(Intl.DateTimeFormat().resolvedOptions().timeZone))
@@ -488,6 +577,11 @@ export function ReceivePage() {
 
   const selectRegion = useCallback((nextRegion: ReceivingRegion) => {
     setRegion(nextRegion)
+    try {
+      sessionStorage.setItem('landed-receive-region', nextRegion)
+    } catch {
+      // Region selection still works when browser storage is unavailable.
+    }
   }, [])
 
   return (
@@ -582,7 +676,7 @@ export function ReceivePage() {
                 {t['receive.setupUnavailable']}
               </div>
             )}
-            <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {RECEIVING_REGIONS.map((item) => {
                 const account = accounts.find((candidate) => candidate.region === item.id)
                 const available = Boolean(account && isReceiveAccountComplete(account))
@@ -619,7 +713,11 @@ export function ReceivePage() {
                     </div>
                     <h3 className="mt-5 font-semibold">{t[item.nameKey]}</h3>
                     <p className={`mt-1 text-xs ${selected ? 'text-white/55' : 'text-[#777770]'}`}>
-                      {item.id === 'sweden' ? 'SEPA · EUR / SEK' : item.currency}
+                      {item.id === 'sweden'
+                        ? 'SEPA · EUR / SEK'
+                        : item.id === 'swift'
+                          ? 'SWIFT · CHF / IRR / RUB'
+                          : item.currency}
                     </p>
                     <p
                       className={`mt-3 text-xs leading-5 ${selected ? 'text-white/60' : 'text-[#666660]'}`}
@@ -633,7 +731,7 @@ export function ReceivePage() {
           </div>
         </section>
 
-        <section className="px-5 py-16 sm:px-8 sm:py-20">
+        <section className="px-5 py-16 sm:px-8 sm:py-20" id="receive-details">
           <div className="mx-auto grid max-w-[1240px] items-start gap-6 lg:grid-cols-[1.05fr_.95fr]">
             <div className="min-w-0">
               <div className="mb-5 flex items-end justify-between gap-4">
@@ -679,6 +777,11 @@ export function ReceivePage() {
               {region === 'china' && selectedAccount && accountReady && (
                 <div className="mt-4 rounded-2xl border border-[#e5d395] bg-[#fff8df] p-5 text-xs leading-5 text-[#786a45]">
                   {t['receive.chinaNote']}
+                </div>
+              )}
+              {region === 'swift' && selectedAccount && accountReady && (
+                <div className="mt-4 rounded-2xl border border-[#e5d395] bg-[#fff8df] p-5 text-xs leading-5 text-[#786a45]">
+                  {t['receive.swiftNote']}
                 </div>
               )}
             </div>

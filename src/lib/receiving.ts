@@ -4,7 +4,7 @@ import { RECEIVING_ACCOUNTS_TAG } from '@/lib/receiving-cache'
 
 export type ReceiveAccount = {
   id: string
-  region: 'china' | 'us' | 'sweden' | 'uk'
+  region: 'china' | 'us' | 'sweden' | 'uk' | 'swift'
   currency: 'CNY' | 'USD' | 'EUR' | 'GBP'
   beneficiaryName: string
   bankName: string

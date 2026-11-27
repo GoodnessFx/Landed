@@ -128,8 +128,8 @@ export function LandingPage() {
                     <Landmark className="size-5" />
                   </span>
                 </div>
-                <div className="mt-8 grid grid-cols-4 gap-2">
-                  {['CNY', 'USD', 'EUR', 'GBP'].map((currency) => (
+                <div className="mt-8 grid grid-cols-5 gap-2">
+                  {['CNY', 'USD', 'EUR', 'GBP', 'SWIFT'].map((currency) => (
                     <div
                       className="rounded-xl border border-[#ded8ca] bg-white px-2 py-3 text-center text-xs font-bold"
                       key={currency}
@@ -229,7 +229,7 @@ export function LandingPage() {
             <p className="mt-5 max-w-xl text-base leading-7 text-[#62625d]">
               {t['receive.regionsBody']}
             </p>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
               {RECEIVING_REGIONS.map((region) => (
                 <Link
                   className="group min-w-0 rounded-[24px] border border-[#dfdbd2] bg-white p-6 transition hover:-translate-y-1 hover:border-[#b58b1f]"
@@ -246,7 +246,11 @@ export function LandingPage() {
                     {t[region.nameKey]}
                   </h3>
                   <p className="mt-1 text-xs font-semibold text-[#8a6a16]">
-                    {region.id === 'sweden' ? 'SEPA · EUR / SEK' : region.currency}
+                    {region.id === 'sweden'
+                      ? 'SEPA · EUR / SEK'
+                      : region.id === 'swift'
+                        ? 'SWIFT · CHF / IRR / RUB'
+                        : region.currency}
                   </p>
                   <p className="mt-4 text-sm leading-6 text-[#666660]">
                     {t[region.descriptionKey]}
