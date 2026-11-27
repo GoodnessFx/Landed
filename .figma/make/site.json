@@ -1,6 +1,6 @@
 {
   "title": "Landed | Receive bank transfers",
-  "description": "Receive bank transfers from China, the United States, Sweden, and the United Kingdom with clear local instructions.",
+  "description": "Receive bank transfers from China, the United States, Sweden, the United Kingdom, and international SWIFT transfers with clear local instructions.",
   "language": "en",
   "robots": {
     "index": true
