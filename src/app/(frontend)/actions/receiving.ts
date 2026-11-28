@@ -4,8 +4,10 @@ import { getPayloadClient } from '@/lib/payload'
 
 const REGION_CURRENCIES = {
   china: ['CNY'],
+  'hong-kong': ['CNY'],
   us: ['USD'],
   sweden: ['SEK', 'EUR'],
+  ireland: ['EUR'],
   uk: ['GBP'],
   swift: ['CHF', 'IRR', 'RUB', 'CNY', 'USD', 'EUR', 'GBP'],
 } as const

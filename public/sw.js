@@ -1,4 +1,4 @@
-const CACHE = 'landed-shell-v3'
+const CACHE = 'landed-shell-v5'
 const SHELL = [
   '/',
   '/manifest.webmanifest',

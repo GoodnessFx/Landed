@@ -1,5 +1,7 @@
 import path from 'path'
+import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { buildFigmaConfig } from '@payloadcms/figma'
+import { buildConfig, type Config } from 'payload'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { en as adminLanguage } from '@payloadcms/translations/languages/en'
 import { fileURLToPath } from 'url'
@@ -19,11 +21,14 @@ import { ReceiveAccounts } from './collections/ReceiveAccounts'
 import { PaymentNotices } from './collections/PaymentNotices'
 import { Notifications } from './collections/Notifications'
 import { TransferEvents } from './collections/TransferEvents'
+import { getLocalDatabasePath, getPayloadSecret } from './lib/standalone-payload'
+import * as initialMigration from './migrations/20261127_190552_initial_schema'
+import * as hongKongIrelandMigration from './migrations/20261128_033832_add_hong_kong_ireland'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-export default buildFigmaConfig({
+const config: Omit<Config, 'db' | 'secret' | 'editor'> = {
   admin: {
     user: Admins.slug,
     constrainWidth: true,
@@ -69,5 +74,28 @@ export default buildFigmaConfig({
     defaultLocale: 'en',
   },
   plugins: [mcpPlugin({})],
-  figma: {},
-})
+}
+
+export default process.env.FIGMA_EID
+  ? buildFigmaConfig({ ...config, figma: {} })
+  : buildConfig({
+      ...config,
+      db: sqliteAdapter({
+        client: { url: process.env.DATABASE_URL || getLocalDatabasePath() },
+        migrationDir: path.resolve(dirname, 'migrations'),
+        prodMigrations: [
+          {
+            name: '20261127_190552_initial_schema',
+            up: initialMigration.up,
+            down: initialMigration.down,
+          },
+          {
+            name: '20261128_033832_add_hong_kong_ireland',
+            up: hongKongIrelandMigration.up,
+            down: hongKongIrelandMigration.down,
+          },
+        ],
+        push: true,
+      }),
+      secret: getPayloadSecret(),
+    })

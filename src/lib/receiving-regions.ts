@@ -9,6 +9,13 @@ export const RECEIVING_REGIONS = [
     descriptionKey: 'region.china.description',
   },
   {
+    id: 'hong-kong',
+    countryCode: 'HK',
+    currency: 'CNY',
+    nameKey: 'region.hongKong',
+    descriptionKey: 'region.hongKong.description',
+  },
+  {
     id: 'us',
     countryCode: 'US',
     currency: 'USD',
@@ -21,6 +28,13 @@ export const RECEIVING_REGIONS = [
     currency: 'EUR',
     nameKey: 'region.sweden',
     descriptionKey: 'region.sweden.description',
+  },
+  {
+    id: 'ireland',
+    countryCode: 'IE',
+    currency: 'EUR',
+    nameKey: 'region.ireland',
+    descriptionKey: 'region.ireland.description',
   },
   {
     id: 'uk',
@@ -46,28 +60,29 @@ export function isReceivingRegion(value: unknown): value is ReceivingRegion {
 
 export function detectReceivingRegion(timeZone?: string): ReceivingRegion {
   if (!timeZone) return 'china'
-  if (timeZone.startsWith('Asia/Shanghai') || timeZone.startsWith('Asia/Hong_Kong')) return 'china'
+  if (timeZone.startsWith('Asia/Shanghai')) return 'china'
+  if (timeZone.startsWith('Asia/Hong_Kong')) return 'hong-kong'
   if (timeZone.startsWith('America/')) return 'us'
   if (timeZone === 'Europe/Stockholm') return 'sweden'
+  if (timeZone === 'Europe/Dublin') return 'ireland'
   if (timeZone === 'Europe/London') return 'uk'
   return 'china'
 }
 
 export function senderCurrencies(region: ReceivingRegion): string[] {
   if (region === 'sweden') return ['EUR', 'SEK']
+  if (region === 'ireland') return ['EUR']
   if (region === 'swift') return ['CHF', 'IRR', 'RUB', 'CNY', 'USD', 'EUR', 'GBP']
   return [RECEIVING_REGIONS.find((item) => item.id === region)?.currency ?? 'CNY']
 }
 
 export function isReceiveAccountComplete(account: ReceiveAccount): boolean {
-  const commonFields = [
-    account.beneficiaryName,
-    account.bankName,
-    account.bankAddress,
-    account.accountNumber,
-    account.swiftBic,
-  ]
+  const commonFields = [account.beneficiaryName, account.bankName, account.bankAddress, account.swiftBic]
   if (commonFields.some((value) => !value?.trim())) return false
+  if (account.region !== 'ireland' && !account.accountNumber?.trim()) return false
+  if (account.region === 'hong-kong' && (!account.bankCode?.trim() || !account.branchCode?.trim())) {
+    return false
+  }
   if (account.region === 'us') {
     return Boolean(account.routingNumber?.trim() && account.accountType?.trim())
   }

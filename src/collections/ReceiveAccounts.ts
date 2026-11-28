@@ -3,25 +3,24 @@ import { revalidateReceivingAccounts } from '@/lib/receiving-cache'
 
 const REGION_CURRENCIES = {
   china: 'CNY',
+  'hong-kong': 'CNY',
   us: 'USD',
   sweden: 'EUR',
+  ireland: 'EUR',
   uk: 'GBP',
 } as const
 
 const REGION_REQUIRED_FIELDS = {
   china: ['swiftBic'],
+  'hong-kong': ['swiftBic', 'bankCode', 'branchCode'],
   us: ['routingNumber', 'swiftBic', 'accountType'],
   sweden: ['iban', 'swiftBic'],
+  ireland: ['iban', 'swiftBic'],
   uk: ['iban', 'sortCode', 'swiftBic'],
   swift: ['swiftBic'],
 } as const
 
-const COMMON_REQUIRED_FIELDS = [
-  'beneficiaryName',
-  'bankName',
-  'bankAddress',
-  'accountNumber',
-] as const
+const COMMON_REQUIRED_FIELDS = ['beneficiaryName', 'bankName', 'bankAddress'] as const
 
 export const ReceiveAccounts: CollectionConfig = {
   slug: 'receive-accounts',
@@ -58,6 +57,7 @@ export const ReceiveAccounts: CollectionConfig = {
 
           const required = [
             ...COMMON_REQUIRED_FIELDS,
+            ...(next.region === 'ireland' ? [] : ['accountNumber']),
             ...REGION_REQUIRED_FIELDS[next.region as keyof typeof REGION_REQUIRED_FIELDS],
           ]
           const missing = required.filter((field) => !String(next[field] ?? '').trim())
@@ -81,8 +81,10 @@ export const ReceiveAccounts: CollectionConfig = {
       index: true,
       options: [
         { label: 'China', value: 'china' },
+        { label: 'Hong Kong', value: 'hong-kong' },
         { label: 'United States', value: 'us' },
         { label: 'Sweden / SEPA', value: 'sweden' },
+        { label: 'Ireland', value: 'ireland' },
         { label: 'United Kingdom', value: 'uk' },
         { label: 'International / SWIFT', value: 'swift' },
       ],
@@ -123,10 +125,26 @@ export const ReceiveAccounts: CollectionConfig = {
     {
       name: 'accountNumber',
       type: 'text',
-      required: true,
+      required: false,
       maxLength: 100,
       admin: {
-        description: 'Store as text to preserve leading zeroes.',
+        description: 'Store as text to preserve leading zeroes. Optional when the region uses only an IBAN.',
+      },
+    },
+    {
+      name: 'bankCode',
+      type: 'text',
+      maxLength: 20,
+      admin: {
+        description: 'Hong Kong bank code.',
+      },
+    },
+    {
+      name: 'branchCode',
+      type: 'text',
+      maxLength: 20,
+      admin: {
+        description: 'Hong Kong branch code.',
       },
     },
     {

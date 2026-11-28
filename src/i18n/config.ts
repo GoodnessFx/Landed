@@ -50,7 +50,7 @@ export function matchLocale(value?: string | null): Locale | undefined {
   )
 }
 
-export function resolveLocale(value?: string | null, fallback: Locale = 'en'): Locale {
+export function resolveLocale(value?: string | null, fallback: Locale = 'zh-CN'): Locale {
   return matchLocale(value) ?? fallback
 }
 
@@ -62,6 +62,7 @@ const REGION_LOCALES: Record<string, Locale> = {
   'Asia/Urumqi': 'zh-CN',
   'Asia/Taipei': 'zh-TW',
   'Europe/Stockholm': 'sv',
+  'Europe/Dublin': 'en',
   'Europe/London': 'en',
   'America/New_York': 'en',
   'America/Chicago': 'en',
@@ -77,5 +78,5 @@ export function detectDeviceLocale(timeZone?: string, languages: readonly string
     const locale = matchLocale(language)
     if (locale) return locale
   }
-  return 'en'
+  return 'zh-CN'
 }

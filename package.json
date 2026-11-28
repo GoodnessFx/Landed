@@ -14,6 +14,7 @@
     "payload": "node scripts/run-command.mjs payload"
   },
   "dependencies": {
+    "@payloadcms/db-sqlite": "4.0.0-beta.8",
     "@payloadcms/figma": "1.0.0-beta.1",
     "@payloadcms/next": "4.0.0-beta.8",
     "@payloadcms/plugin-cloud-storage": "4.0.0-beta.8",

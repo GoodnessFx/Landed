@@ -1,6 +1,14 @@
 'use client'
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 import {
   detectDeviceLocale,
   matchLocale,
@@ -12,13 +20,16 @@ import {
 type LocaleContextValue = {
   locale: Locale
   messages: Messages
+  suggestedLocale: Locale | null
   setLocale: (locale: Locale) => void
+  dismissLanguageSuggestion: () => void
 }
 
 const LocaleContext = createContext<LocaleContextValue | null>(null)
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>('en')
+  const [locale, setLocaleState] = useState<Locale>('zh-CN')
+  const [suggestedLocale, setSuggestedLocale] = useState<Locale | null>(null)
 
   useEffect(() => {
     let savedLocale: Locale | undefined
@@ -35,14 +46,17 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       timeZone = undefined
     }
 
-    const nextLocale = savedLocale ?? detectDeviceLocale(timeZone, window.navigator.languages)
+    const detectedLocale = detectDeviceLocale(timeZone, window.navigator.languages)
+    const nextLocale = savedLocale ?? 'zh-CN'
     setLocaleState(nextLocale)
+    setSuggestedLocale(!savedLocale && detectedLocale !== nextLocale ? detectedLocale : null)
     document.documentElement.lang = nextLocale
     document.documentElement.dir = nextLocale === 'ar' ? 'rtl' : 'ltr'
   }, [])
 
-  const setLocale = (nextLocale: Locale) => {
+  const setLocale = useCallback((nextLocale: Locale) => {
     setLocaleState(nextLocale)
+    setSuggestedLocale(null)
     document.documentElement.lang = nextLocale
     document.documentElement.dir = nextLocale === 'ar' ? 'rtl' : 'ltr'
     try {
@@ -50,9 +64,20 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     } catch {
       // Language still works for this visit when storage is unavailable.
     }
-  }
+  }, [])
 
-  const value = useMemo(() => ({ locale, messages: messages[locale], setLocale }), [locale])
+  const dismissLanguageSuggestion = useCallback(() => setSuggestedLocale(null), [])
+
+  const value = useMemo(
+    () => ({
+      locale,
+      messages: messages[locale],
+      suggestedLocale,
+      setLocale,
+      dismissLanguageSuggestion,
+    }),
+    [locale, suggestedLocale, setLocale, dismissLanguageSuggestion],
+  )
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
 }

@@ -38,13 +38,26 @@ function accountFields(account: ReceiveAccount, t: Messages): AccountField[] {
     { key: 'beneficiaryName', label: t['bank.beneficiary'], value: account.beneficiaryName },
     { key: 'bankName', label: t['bank.name'], value: account.bankName },
     { key: 'bankAddress', label: t['bank.address'], value: account.bankAddress },
-    {
+  ]
+  if (account.accountNumber) {
+    fields.push({
       key: 'accountNumber',
       label: t['bank.accountNumber'],
       value: account.accountNumber,
       ltr: true,
-    },
-  ]
+    })
+  }
+  if (account.bankCode) {
+    fields.push({ key: 'bankCode', label: t['bank.bankCode'], value: account.bankCode, ltr: true })
+  }
+  if (account.branchCode) {
+    fields.push({
+      key: 'branchCode',
+      label: t['bank.branchCode'],
+      value: account.branchCode,
+      ltr: true,
+    })
+  }
   if (account.iban) {
     fields.push({ key: 'iban', label: 'IBAN', value: account.iban, ltr: true })
   }
@@ -118,7 +131,8 @@ function BankDetails({ account, t }: { account: ReceiveAccount; t: Messages }) {
             {t['receive.bankDetails']}
           </p>
           <h2 className="mt-1.5 text-xl font-semibold tracking-[-0.035em]">
-            {t[`region.${account.region}`]} · {account.currency}
+            {t[RECEIVING_REGIONS.find((item) => item.id === account.region)?.nameKey ?? '']} ·{' '}
+            {account.currency}
           </h2>
         </div>
         <button
@@ -531,7 +545,7 @@ export function ReceivePage() {
       setLoading(true)
       setLoadError(false)
       try {
-        const response = await fetch('/api/receive-accounts', { cache: 'no-store' })
+        const response = await fetch('/api/receiving/accounts', { cache: 'no-store' })
         if (!response.ok) throw new Error('Unavailable')
         const data = (await response.json()) as { accounts?: ReceiveAccount[] }
         if (!active) return
