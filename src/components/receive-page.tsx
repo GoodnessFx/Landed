@@ -620,9 +620,6 @@ function SwiftIdentifiers({ accounts, t }: { accounts: ReceiveAccount[]; t: Mess
           {t['receive.swiftMaintenance']}
         </p>
       )}
-      <div className="border-t border-[#ece9e2] bg-[#fff8df] px-5 py-4 text-[11px] leading-5 text-[#786a45] sm:px-6">
-        {t['receive.swiftMaintenance']}
-      </div>
       <p className="px-5 pb-5 text-[11px] leading-5 text-[#777770] sm:px-6" role="status">
         {copyError ? t['bank.copyError'] : copied ? t['bank.copied'] : t['bank.copyHint']}
       </p>
@@ -755,6 +752,11 @@ export function ReceivePage() {
 
   const selectedAccount = accounts.find((account) => account.region === region)
   const accountReady = Boolean(selectedAccount && isReceiveAccountComplete(selectedAccount))
+  const hasSwiftIdentifiers = accounts.some(
+    (account) =>
+      Boolean(account.swiftBic?.trim()) &&
+      Boolean(account.iban?.trim() || account.accountNumber?.trim()),
+  )
   const showAccountsPanel = loading || accounts.length > 0
 
   useEffect(() => {
@@ -773,10 +775,14 @@ export function ReceivePage() {
 
   useEffect(() => {
     if (loading || loadError || accounts.length === 0) return
-    if (!accounts.some((account) => account.region === region)) {
+    const regionAvailable =
+      region === 'swift'
+        ? hasSwiftIdentifiers
+        : accounts.some((account) => account.region === region)
+    if (!regionAvailable) {
       selectRegion(accounts[0].region)
     }
-  }, [accounts, loadError, loading, region, selectRegion])
+  }, [accounts, hasSwiftIdentifiers, loadError, loading, region, selectRegion])
 
   const openNotice = () => {
     setNoticeOpen(true)
@@ -829,7 +835,10 @@ export function ReceivePage() {
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {RECEIVING_REGIONS.map((item) => {
                   const selected = region === item.id
-                  const available = accounts.some((account) => account.region === item.id)
+                  const available =
+                    item.id === 'swift'
+                      ? hasSwiftIdentifiers
+                      : accounts.some((account) => account.region === item.id)
                   const disabled = !loading && !loadError && accounts.length > 0 && !available
                   return (
                     <button
@@ -912,7 +921,7 @@ export function ReceivePage() {
                   </div>
                 ) : selectedAccount && accountReady ? (
                   <BankDetails account={selectedAccount} t={t} />
-                ) : region === 'swift' && accounts.length > 0 ? (
+                ) : region === 'swift' && hasSwiftIdentifiers ? (
                   <SwiftIdentifiers accounts={accounts} t={t} />
                 ) : (
                   <DetailsUnavailable account={selectedAccount} t={t} />
@@ -923,7 +932,7 @@ export function ReceivePage() {
                     {t['receive.chinaNote']}
                   </div>
                 )}
-                {region === 'swift' && selectedAccount && accountReady && (
+                {region === 'swift' && hasSwiftIdentifiers && (
                   <div className="mt-3 rounded-2xl border border-[#e5d395] bg-[#fff8df] p-4 text-[11px] leading-5 text-[#786a45]">
                     {t['receive.swiftNote']}
                   </div>
