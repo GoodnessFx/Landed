@@ -755,6 +755,7 @@ export function ReceivePage() {
 
   const selectedAccount = accounts.find((account) => account.region === region)
   const accountReady = Boolean(selectedAccount && isReceiveAccountComplete(selectedAccount))
+  const showAccountsPanel = loading || accounts.length > 0
 
   useEffect(() => {
     setNoticeOpen(false)
@@ -769,6 +770,13 @@ export function ReceivePage() {
       // Region selection still works when browser storage is unavailable.
     }
   }, [])
+
+  useEffect(() => {
+    if (loading || loadError || accounts.length === 0) return
+    if (!accounts.some((account) => account.region === region)) {
+      selectRegion(accounts[0].region)
+    }
+  }, [accounts, loadError, loading, region, selectRegion])
 
   const openNotice = () => {
     setNoticeOpen(true)
@@ -821,14 +829,19 @@ export function ReceivePage() {
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {RECEIVING_REGIONS.map((item) => {
                   const selected = region === item.id
+                  const available = accounts.some((account) => account.region === item.id)
+                  const disabled = !loading && !loadError && accounts.length > 0 && !available
                   return (
                     <button
                       aria-pressed={selected}
                       className={`flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2.5 text-start transition ${
-                        selected
-                          ? 'border-[#111] bg-[#111] text-white'
-                          : 'border-[#e2ded5] bg-[#faf9f6] text-[#111] hover:border-[#bcb6a9]'
+                        disabled
+                          ? 'cursor-not-allowed border-[#e2ded5] bg-[#faf9f6] opacity-45'
+                          : selected
+                            ? 'border-[#111] bg-[#111] text-white'
+                            : 'border-[#e2ded5] bg-[#faf9f6] text-[#111] hover:border-[#bcb6a9]'
                       }`}
+                      disabled={disabled}
                       key={item.id}
                       onClick={() => selectRegion(item.id)}
                       type="button"
@@ -878,13 +891,11 @@ export function ReceivePage() {
               </div>
             )}
 
-            {!loading && !loadError && accounts.length === 0 && (
-              <div className="mt-4 rounded-2xl border border-[#e5d395] bg-[#fff8df] p-4 text-sm leading-6 text-[#786a45]">
-                {t['receive.setupUnavailable']}
-              </div>
-            )}
-
-            <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1.1fr_.9fr]">
+            <div
+              className={`mt-5 grid items-start gap-5 lg:grid-cols-[1.1fr_.9fr] ${
+                showAccountsPanel ? '' : 'hidden'
+              }`}
+            >
               <div className="min-w-0">
                 {loading ? (
                   <div

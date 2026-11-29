@@ -1,6 +1,4 @@
-import { unstable_cache } from 'next/cache'
 import { getPayloadClient } from '@/lib/payload'
-import { RECEIVING_ACCOUNTS_TAG } from '@/lib/receiving-cache'
 
 export type ReceiveAccount = {
   id: string
@@ -50,8 +48,4 @@ const readEnabledReceiveAccounts = async (): Promise<ReceiveAccount[]> => {
   }))
 }
 
-export const getEnabledReceiveAccounts = process.env.FIGMA_EID
-  ? unstable_cache(readEnabledReceiveAccounts, ['enabled-receive-accounts-v3'], {
-      tags: [RECEIVING_ACCOUNTS_TAG],
-    })
-  : readEnabledReceiveAccounts
+export const getEnabledReceiveAccounts = readEnabledReceiveAccounts
