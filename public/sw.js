@@ -1,10 +1,10 @@
-const CACHE = 'landed-shell-v7'
+const CACHE = 'landed-shell-v8'
 const SHELL = [
   '/',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/brand-icon.svg',
-  '/landed-logo-v2.webp',
+  '/landed-logo-v2.webp?v=545e609',
   '/icons/favicon-32.png',
   '/icons/icon-192.png',
 ]
