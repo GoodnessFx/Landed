@@ -6,8 +6,9 @@ const REGION_CURRENCIES = {
   china: ['CNY'],
   'hong-kong': ['CNY'],
   us: ['USD'],
-  sweden: ['SEK', 'EUR'],
+  sweden: ['EUR'],
   ireland: ['EUR'],
+  eur: ['EUR'],
   uk: ['GBP'],
   swift: ['CHF', 'IRR', 'RUB', 'CNY', 'USD', 'EUR', 'GBP'],
 } as const

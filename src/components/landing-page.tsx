@@ -15,7 +15,8 @@ import {
   UserRoundCheck,
 } from 'lucide-react'
 import Link from 'next/link'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { useRef } from 'react'
 import { PublicShell } from '@/components/public-shell'
 import { useLocale } from '@/components/locale-provider'
 import { RECEIVING_REGIONS } from '@/lib/receiving-regions'
@@ -42,6 +43,13 @@ function SectionHeading({
 export function LandingPage() {
   const { messages: t } = useLocale()
   const reducedMotion = useReducedMotion()
+  const heroRef = useRef<HTMLElement>(null)
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  })
+  const heroGlowY = useTransform(heroProgress, [0, 1], [0, 110])
+  const heroDetailY = useTransform(heroProgress, [0, 1], [0, -18])
   const steps = [
     { icon: Globe2, title: t['steps.1.title'], body: t['steps.1.body'] },
     { icon: Clipboard, title: t['steps.2.title'], body: t['steps.2.body'] },
@@ -57,9 +65,18 @@ export function LandingPage() {
   return (
     <PublicShell>
       <main>
-        <section className="surface-grid relative overflow-hidden bg-[#0c0c0c] text-white">
-          <div className="pointer-events-none absolute -end-24 top-20 size-80 rounded-full bg-[#f4c44e]/10 blur-3xl" />
-          <div className="pointer-events-none absolute start-[52%] top-28 hidden size-24 rotate-12 rounded-[28px] border border-white/10 lg:block" />
+        <section
+          className="surface-grid relative overflow-hidden bg-[#0c0c0c] text-white"
+          ref={heroRef}
+        >
+          <motion.div
+            className="pointer-events-none absolute -end-24 top-20 size-80 rounded-full bg-[#f4c44e]/10 blur-3xl"
+            style={reducedMotion ? undefined : { y: heroGlowY }}
+          />
+          <motion.div
+            className="pointer-events-none absolute start-[52%] top-28 hidden size-24 rounded-[28px] border border-white/10 lg:block"
+            style={reducedMotion ? undefined : { y: heroDetailY, rotate: 12 }}
+          />
           <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-14 px-5 py-18 sm:px-8 sm:py-24 lg:grid-cols-[1.04fr_.96fr] lg:items-center lg:gap-20 lg:py-28">
             <motion.div
               className="min-w-0"
@@ -114,7 +131,11 @@ export function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
             >
               <div className="absolute -end-3 -top-3 size-20 rounded-[24px] border border-[#f4c44e]/40" />
-              <div className="relative overflow-hidden rounded-[28px] bg-[#f7f3e8] p-6 text-[#111] sm:p-8">
+              <motion.div
+                className="relative overflow-hidden rounded-[28px] bg-[#f7f3e8] p-6 text-[#111] sm:p-8"
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={reducedMotion ? undefined : { y: -4 }}
+              >
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <p className="text-xs font-semibold tracking-[0.14em] text-[#8a6a16] uppercase">
@@ -167,7 +188,7 @@ export function LandingPage() {
                   {t['action.receive']}
                   <ArrowRight className="size-4" />
                 </Link>
-              </div>
+              </motion.div>
             </motion.div>
           </div>
         </section>
@@ -229,33 +250,40 @@ export function LandingPage() {
             <p className="mt-5 max-w-xl text-base leading-7 text-[#62625d]">
               {t['receive.regionsBody']}
             </p>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {RECEIVING_REGIONS.map((region) => (
-                <Link
-                  className="group min-w-0 rounded-[24px] border border-[#dfdbd2] bg-white p-6 transition hover:-translate-y-1 hover:border-[#b58b1f]"
-                  href={`/receive?region=${region.id}`}
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {RECEIVING_REGIONS.map((region, index) => (
+                <motion.div
+                  initial={reducedMotion ? false : { opacity: 0, y: 16 }}
                   key={region.id}
+                  transition={{ delay: Math.min(index * 0.045, 0.25), duration: 0.35 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="grid size-11 place-items-center rounded-2xl bg-[#f4c44e] text-xs font-bold">
-                      {region.countryCode}
-                    </span>
-                    <ArrowUpRight className="size-5 text-[#99938a] transition group-hover:text-[#111]" />
-                  </div>
-                  <h3 className="mt-8 text-xl font-semibold tracking-[-0.03em]">
-                    {t[region.nameKey]}
-                  </h3>
-                  <p className="mt-1 text-xs font-semibold text-[#8a6a16]">
-                    {region.id === 'sweden'
-                      ? 'SEPA · EUR / SEK'
-                      : region.id === 'swift'
-                        ? 'SWIFT · CHF / IRR / RUB'
-                        : region.currency}
-                  </p>
-                  <p className="mt-4 text-sm leading-6 text-[#666660]">
-                    {t[region.descriptionKey]}
-                  </p>
-                </Link>
+                  <Link
+                    className="group flex h-full min-w-0 flex-col rounded-[24px] border border-[#dfdbd2] bg-white p-6 transition hover:-translate-y-1 hover:border-[#b58b1f] hover:shadow-[0_18px_45px_rgba(17,17,17,0.06)]"
+                    href={`/receive?region=${region.id}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="grid size-11 place-items-center rounded-2xl bg-[#f4c44e] text-xs font-bold">
+                        {region.countryCode}
+                      </span>
+                      <ArrowUpRight className="size-5 text-[#99938a] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#111]" />
+                    </div>
+                    <h3 className="mt-8 text-xl font-semibold tracking-[-0.03em]">
+                      {t[region.nameKey]}
+                    </h3>
+                    <p className="mt-1 text-xs font-semibold text-[#8a6a16]">
+                      {region.id === 'sweden'
+                        ? 'SEPA · EUR'
+                        : region.id === 'swift'
+                          ? 'SWIFT · CHF / IRR / RUB'
+                          : region.currency}
+                    </p>
+                    <p className="mt-4 text-sm leading-6 text-[#666660]">
+                      {t[region.descriptionKey]}
+                    </p>
+                  </Link>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -310,24 +338,39 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="bg-[#f4c44e]">
-          <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-7 px-5 py-12 sm:px-8 md:flex-row md:items-center">
-            <div>
-              <p className="text-xs font-bold tracking-[0.14em] uppercase opacity-60">
-                {t['cta.eyebrow']}
-              </p>
-              <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
-                {t['cta.title']}
-              </h2>
+        <section className="bg-[#f4c44e] px-5 py-16 sm:px-8 sm:py-20">
+          <motion.div
+            className="surface-grid relative mx-auto max-w-[1240px] overflow-hidden rounded-[32px] bg-[#0c0c0c] px-6 py-10 text-white sm:px-10 sm:py-12 lg:px-14"
+            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 0.35 }}
+            whileInView={{ opacity: 1, y: 0 }}
+          >
+            <div className="pointer-events-none absolute -end-20 -top-24 size-72 rounded-full bg-[#f4c44e]/12 blur-3xl" />
+            <div className="relative flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+              <div>
+                <p className="text-xs font-bold tracking-[0.14em] text-[#f4c44e] uppercase opacity-80">
+                  {t['cta.eyebrow']}
+                </p>
+                <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
+                  {t['cta.title']}
+                </h2>
+                <p className="mt-4 flex items-center gap-2 text-xs text-white/55">
+                  <ShieldCheck aria-hidden="true" className="size-4 text-[#f4c44e]" />
+                  {t['receive.manualVerification']}
+                </p>
+              </div>
+              <Link
+                className="button-press group inline-flex h-13 shrink-0 items-center justify-center gap-3 rounded-full bg-[#f4c44e] px-6 text-sm font-semibold text-[#111] transition hover:bg-[#ffda75]"
+                href="/receive"
+              >
+                {t['action.receive']}
+                <span className="grid size-7 place-items-center rounded-full bg-[#111] text-[#f4c44e] transition-transform duration-300 group-hover:translate-x-0.5">
+                  <ArrowRight className="size-4" />
+                </span>
+              </Link>
             </div>
-            <Link
-              className="button-press inline-flex h-13 shrink-0 items-center justify-center gap-3 rounded-full bg-[#111] px-6 text-sm font-semibold text-white transition hover:bg-[#2a2a2a]"
-              href="/receive"
-            >
-              {t['action.receive']}
-              <ArrowRight className="size-4" />
-            </Link>
-          </div>
+          </motion.div>
         </section>
       </main>
     </PublicShell>

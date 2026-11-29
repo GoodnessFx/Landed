@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import { BodyCustomCode, renderHeadCustomCode } from '@/lib/make-custom-code'
 import { PwaRegister } from '@/components/pwa-register'
-import { LocaleProvider } from '@/components/locale-provider'
+import { BypassLink, LocaleProvider } from '@/components/locale-provider'
 import { makeSiteSettings, sanitizeHtmlAttribute } from '@/lib/make-site-settings'
 import './styles.css'
 
@@ -60,13 +60,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen bg-white text-zinc-950 antialiased">
         <BodyCustomCode html={customScripts?.bodyStart} />
-        {addBypassLinks && (
-          <a className="figma-bypass-link" href="#root">
-            Skip to content
-          </a>
-        )}
         <div id="root" tabIndex={-1}>
-          <LocaleProvider>{children}</LocaleProvider>
+          <LocaleProvider>
+            {addBypassLinks && <BypassLink />}
+            {children}
+          </LocaleProvider>
         </div>
         <PwaRegister />
         {googleAnalyticsId && (

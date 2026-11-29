@@ -7,6 +7,7 @@ const REGION_CURRENCIES = {
   us: 'USD',
   sweden: 'EUR',
   ireland: 'EUR',
+  eur: 'EUR',
   uk: 'GBP',
 } as const
 
@@ -16,6 +17,7 @@ const REGION_REQUIRED_FIELDS = {
   us: ['routingNumber', 'swiftBic', 'accountType'],
   sweden: ['iban', 'swiftBic'],
   ireland: ['iban', 'swiftBic'],
+  eur: ['iban', 'swiftBic'],
   uk: ['iban', 'sortCode', 'swiftBic'],
   swift: ['swiftBic'],
 } as const
@@ -57,7 +59,7 @@ export const ReceiveAccounts: CollectionConfig = {
 
           const required = [
             ...COMMON_REQUIRED_FIELDS,
-            ...(next.region === 'ireland' ? [] : ['accountNumber']),
+            ...(!['ireland', 'eur', 'sweden'].includes(next.region) ? ['accountNumber'] : []),
             ...REGION_REQUIRED_FIELDS[next.region as keyof typeof REGION_REQUIRED_FIELDS],
           ]
           const missing = required.filter((field) => !String(next[field] ?? '').trim())
@@ -85,6 +87,7 @@ export const ReceiveAccounts: CollectionConfig = {
         { label: 'United States', value: 'us' },
         { label: 'Sweden / SEPA', value: 'sweden' },
         { label: 'Ireland', value: 'ireland' },
+        { label: 'EUR / SEPA', value: 'eur' },
         { label: 'United Kingdom', value: 'uk' },
         { label: 'International / SWIFT', value: 'swift' },
       ],
@@ -128,7 +131,8 @@ export const ReceiveAccounts: CollectionConfig = {
       required: false,
       maxLength: 100,
       admin: {
-        description: 'Store as text to preserve leading zeroes. Optional when the region uses only an IBAN.',
+        description:
+          'Store as text to preserve leading zeroes. Optional for IBAN-only EUR/SEPA regions.',
       },
     },
     {

@@ -44,6 +44,43 @@
 - Pressed controls scale to 0.97.
 - Splash is under 1.5 seconds, first visit only.
 - `prefers-reduced-motion: reduce` disables nonessential animation and skips the splash.
+- Motion powers the restrained header progress, hero parallax, region reveals, and mobile-menu transitions.
+- The gold Landed emblem is an optimized transparent WebP; no 3D or shader runtime is required.
+
+## Saved UI/UX Resource Post
+
+### Inspiration galleries
+
+- [Scrolltide](https://scrolltide.co) — 600+ prompts and 200+ coded components for 3D and scroll websites.
+- [Scroll Shaders](https://scrollshaders.com) — 117 animated shaders across 11 styles; commercial license required for downloaded code/assets.
+- [Footer Design](https://footer.design) — curated footer inspiration.
+- [CTA Gallery](https://cta.gallery) — call-to-action ideas and writing patterns.
+- [Refero Styles](https://styles.refero.design) — styles and `DESIGN.md` references from real products.
+
+### Open-source animation repositories
+
+1. [Remotion](https://github.com/remotion-dev/remotion)
+2. [Motion Canvas](https://github.com/motion-canvas/motion-canvas)
+3. [Motion](https://github.com/motiondivision/motion) — selected for Landed; already installed as `motion`.
+4. [Ola](https://github.com/franciscop/ola)
+5. [Anime.js](https://github.com/juliangarnier/anime)
+6. [Manim](https://github.com/ManimCommunity/manim)
+7. [Shifty](https://github.com/jeremyckahn/shifty)
+8. [Two.js](https://github.com/jonobr1/two.js)
+9. [Lottie Web](https://github.com/airbnb/lottie-web)
+10. [TweenJS](https://github.com/CreateJS/TweenJS)
+11. [Lume](https://github.com/lume/lume)
+12. [gifenc](https://github.com/mattdesl/gifenc)
+13. [Konva](https://github.com/konvajs/konva)
+14. [Blender](https://github.com/blender/blender)
+15. [Three.js](https://github.com/mrdoob/three.js)
+16. [Godot](https://github.com/godotengine/godot)
+17. [Babylon.js](https://github.com/BabylonJS/Babylon.js)
+18. [Proton](https://github.com/drawcall/Proton)
+
+### Selection rule
+
+Use the lightest tool that improves clarity or feedback. Video renderers, game engines, physics engines, and full 3D stacks are references only unless a future feature genuinely needs them; installing all of them would add unnecessary bundle size and maintenance cost.
 
 ## Responsive and Accessibility
 

@@ -95,7 +95,7 @@ export default process.env.FIGMA_EID
             down: hongKongIrelandMigration.down,
           },
         ],
-        push: true,
+        push: false,
       }),
       secret: getPayloadSecret(),
     })

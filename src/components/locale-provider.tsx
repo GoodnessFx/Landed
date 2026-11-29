@@ -87,3 +87,13 @@ export function useLocale() {
   if (!context) throw new Error('useLocale must be used inside LocaleProvider')
   return context
 }
+
+export function BypassLink() {
+  const { messages } = useLocale()
+
+  return (
+    <a className="figma-bypass-link" href="#root">
+      {messages['a11y.skip']}
+    </a>
+  )
+}

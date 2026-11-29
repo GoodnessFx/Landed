@@ -2,9 +2,11 @@
 
 import {
   ArrowRight,
+  ArrowUpRight,
   Building2,
   Check,
   Clipboard,
+  Clock3,
   Copy,
   Globe2,
   Landmark,
@@ -28,6 +30,7 @@ import {
   isReceivingRegion,
   RECEIVING_REGIONS,
   senderCurrencies,
+  TRANSFER_PROVIDERS,
   type ReceivingRegion,
 } from '@/lib/receiving-regions'
 
@@ -501,6 +504,180 @@ function DetailsUnavailable({ account, t }: { account: ReceiveAccount | undefine
   )
 }
 
+function SwiftIdentifiers({ accounts, t }: { accounts: ReceiveAccount[]; t: Messages }) {
+  const [copied, setCopied] = useState<string | null>(null)
+  const [copyError, setCopyError] = useState(false)
+  const groups = useMemo(() => {
+    const grouped = new Map<string, ReceiveAccount[]>()
+    for (const account of accounts) {
+      const identifier = account.iban?.trim() || account.accountNumber?.trim()
+      const swiftBic = account.swiftBic?.trim()
+      if (!identifier || !swiftBic) continue
+      const key = `${identifier}|${swiftBic}`
+      grouped.set(key, [...(grouped.get(key) ?? []), account])
+    }
+    return Array.from(grouped.values())
+  }, [accounts])
+
+  const handleCopy = async (key: string, value: string) => {
+    setCopyError(false)
+    try {
+      await copyText(value)
+      setCopied(key)
+      window.setTimeout(() => setCopied(null), 1800)
+    } catch {
+      setCopyError(true)
+    }
+  }
+
+  return (
+    <div className="overflow-hidden rounded-[24px] border border-[#e2ded5] bg-white">
+      <div className="border-b border-[#ece9e2] p-5 sm:p-6">
+        <div className="flex items-start gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[#fff4cc]">
+            <Globe2 className="size-4.5" />
+          </span>
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#8a6a16] uppercase">
+              {t['receive.bankDetails']}
+            </p>
+            <h2 className="mt-1.5 text-xl font-semibold tracking-[-0.035em]">
+              {t['receive.swiftIdentifiersTitle']}
+            </h2>
+          </div>
+        </div>
+        <p className="mt-4 text-xs leading-5 text-[#666660]">{t['receive.swiftIdentifiersBody']}</p>
+      </div>
+      {groups.length > 0 ? (
+        <div className="grid gap-3 p-5 sm:p-6">
+          {groups.map((group) => {
+            const account = group[0]
+            const identifierLabel = account.iban ? 'IBAN' : t['bank.accountNumber']
+            const identifierValue = account.iban || account.accountNumber || ''
+            const regionNames = group
+              .map(
+                (item) =>
+                  t[RECEIVING_REGIONS.find((region) => region.id === item.region)?.nameKey ?? ''],
+              )
+              .join(' / ')
+            const currencies = Array.from(new Set(group.map((item) => item.currency))).join(' / ')
+            const fields = [
+              {
+                key: `${identifierValue}:identifier`,
+                label: identifierLabel,
+                value: identifierValue,
+              },
+              {
+                key: `${identifierValue}:swift`,
+                label: 'SWIFT / BIC',
+                value: account.swiftBic || '',
+              },
+            ]
+
+            return (
+              <div
+                className="rounded-2xl border border-[#ece9e2] bg-[#faf9f6] p-4"
+                key={`${identifierValue}|${account.swiftBic || ''}`}
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <p className="text-sm font-semibold">{regionNames}</p>
+                  <p className="text-[11px] font-semibold text-[#8a6a16]">{currencies}</p>
+                </div>
+                <p className="mt-1 text-xs text-[#777770]">{account.bankName}</p>
+                <dl className="mt-3 divide-y divide-[#e7e3db]">
+                  {fields.map((field) => (
+                    <div className="flex items-center gap-3 py-3" key={field.key}>
+                      <dt className="w-24 shrink-0 text-[11px] font-medium text-[#666660]">
+                        {field.label}
+                      </dt>
+                      <dd
+                        className="money min-w-0 flex-1 break-words text-sm font-semibold"
+                        dir="ltr"
+                      >
+                        {field.value}
+                      </dd>
+                      <button
+                        aria-label={`${t['bank.copy']} ${field.label}`}
+                        className="grid size-9 shrink-0 place-items-center rounded-full border border-[#e2ded5] text-[#666660] transition hover:border-[#c9a231] hover:bg-[#fff7dc] hover:text-[#111]"
+                        onClick={() => handleCopy(field.key, field.value)}
+                        type="button"
+                      >
+                        {copied === field.key ? (
+                          <Check className="size-3.5 text-[#8a6a16]" />
+                        ) : (
+                          <Clipboard className="size-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <p className="p-5 text-sm leading-6 text-[#666660] sm:p-6">
+          {t['receive.swiftMaintenance']}
+        </p>
+      )}
+      <div className="border-t border-[#ece9e2] bg-[#fff8df] px-5 py-4 text-[11px] leading-5 text-[#786a45] sm:px-6">
+        {t['receive.swiftMaintenance']}
+      </div>
+      <p className="px-5 pb-5 text-[11px] leading-5 text-[#777770] sm:px-6" role="status">
+        {copyError ? t['bank.copyError'] : copied ? t['bank.copied'] : t['bank.copyHint']}
+      </p>
+    </div>
+  )
+}
+
+function TransferProviders({ t }: { t: Messages }) {
+  return (
+    <section
+      aria-labelledby="transfer-providers-title"
+      className="mt-6 rounded-[20px] border border-[#e2ded5] bg-white p-4 sm:p-5"
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#fff4cc]">
+            <Clock3 className="size-4 text-[#8a6a16]" />
+          </span>
+          <div className="min-w-0">
+            <h2
+              className="text-base font-semibold tracking-[-0.03em]"
+              id="transfer-providers-title"
+            >
+              {t['receive.providersTitle']}
+            </h2>
+            <p className="mt-1 max-w-2xl text-[11px] leading-5 text-[#666660]">
+              {t['receive.providersBody']}
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-[#fff4cc] px-3 py-1.5 text-[11px] font-semibold text-[#786a45]">
+          <Clock3 className="size-3.5" />
+          {t['receive.providersStatus']}
+        </span>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {TRANSFER_PROVIDERS.map((provider) => (
+          <a
+            aria-label={`${provider.name} (${provider.availability}): ${t['receive.providersOfficial']}`}
+            className="group inline-flex min-h-8 items-center gap-1.5 rounded-full border border-[#ece9e2] bg-[#faf9f6] px-3 py-1.5 text-xs font-medium text-[#555550] transition hover:border-[#c9a231] hover:bg-[#fff8df] hover:text-[#111]"
+            href={provider.url}
+            key={provider.name}
+            rel="noreferrer"
+            target="_blank"
+            title={`${provider.name} — ${provider.availability}`}
+          >
+            <span>{provider.name}</span>
+            <ArrowUpRight className="size-3 shrink-0 text-[#8a6a16] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function ReceivePage() {
   const { messages: t } = useLocale()
   const [region, setRegion] = useState<ReceivingRegion>('china')
@@ -641,7 +818,7 @@ export function ReceivePage() {
 
             <div className="rounded-[22px] border border-[#e2ded5] bg-white p-4 sm:p-5">
               <p className="text-xs font-semibold text-[#666660]">{t['receive.selectorLabel']}</p>
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {RECEIVING_REGIONS.map((item) => {
                   const selected = region === item.id
                   return (
@@ -671,7 +848,7 @@ export function ReceivePage() {
                           className={`block truncate text-[10px] ${selected ? 'text-white/55' : 'text-[#777770]'}`}
                         >
                           {item.id === 'sweden'
-                            ? 'SEPA · EUR / SEK'
+                            ? 'SEPA · EUR'
                             : item.id === 'swift'
                               ? 'CHF · IRR · RUB'
                               : item.currency}
@@ -724,6 +901,8 @@ export function ReceivePage() {
                   </div>
                 ) : selectedAccount && accountReady ? (
                   <BankDetails account={selectedAccount} t={t} />
+                ) : region === 'swift' && accounts.length > 0 ? (
+                  <SwiftIdentifiers accounts={accounts} t={t} />
                 ) : (
                   <DetailsUnavailable account={selectedAccount} t={t} />
                 )}
@@ -738,11 +917,50 @@ export function ReceivePage() {
                     {t['receive.swiftNote']}
                   </div>
                 )}
+                {region === 'swift' && (
+                  <div className="mt-3 rounded-[24px] border border-[#e2ded5] bg-white p-5 sm:p-6">
+                    <div className="flex items-start gap-3">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[#fff4cc]">
+                        <Globe2 className="size-4.5" />
+                      </span>
+                      <div>
+                        <h3 className="text-base font-semibold tracking-[-0.03em]">
+                          {t['receive.swiftGuideTitle']}
+                        </h3>
+                        <p className="mt-2 text-xs leading-5 text-[#666660]">
+                          {t['receive.swiftGuideBody']}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-4 rounded-2xl bg-[#faf9f6] p-4 text-xs leading-5 text-[#666660]">
+                      {t['receive.swiftExample']}
+                    </div>
+                    <a
+                      className="mt-4 inline-flex items-center gap-2 text-xs font-semibold underline decoration-[#f4c44e] decoration-2 underline-offset-4"
+                      href="https://www.swift.com/standards/data-standards/bic-business-identifier-code"
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      {t['receive.swiftLinkLabel']}
+                      <ArrowRight className="size-3.5" />
+                    </a>
+                  </div>
+                )}
               </div>
 
               <div className="min-w-0 scroll-mt-6" id="paid-notice">
                 {loading ? (
                   <div className="h-72 animate-pulse rounded-[24px] bg-[#e9e5dc]" />
+                ) : region === 'swift' && !accountReady ? (
+                  <div className="rounded-[24px] border border-[#e2ded5] bg-[#faf9f6] p-5 sm:p-6">
+                    <LockKeyhole className="size-5 text-[#8a6a16]" />
+                    <h3 className="mt-4 text-lg font-semibold tracking-[-0.03em]">
+                      {t['receive.swiftNoticeTitle']}
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-[#666660]">
+                      {t['receive.swiftNoticeBody']}
+                    </p>
+                  </div>
                 ) : selectedAccount && accountReady ? (
                   noticeOpen ? (
                     <PaymentNoticeForm
@@ -795,6 +1013,8 @@ export function ReceivePage() {
                 </div>
               </div>
             </div>
+
+            <TransferProviders t={t} />
 
             <div className="mt-8 text-center">
               <Link

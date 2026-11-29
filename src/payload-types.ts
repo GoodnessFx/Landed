@@ -825,7 +825,7 @@ export interface Setting {
  */
 export interface ReceiveAccount {
   id: number;
-  region: 'china' | 'hong-kong' | 'us' | 'sweden' | 'ireland' | 'uk' | 'swift';
+  region: 'china' | 'hong-kong' | 'us' | 'sweden' | 'ireland' | 'eur' | 'uk' | 'swift';
   /**
    * Set automatically for regional accounts. Choose the settlement currency for International / SWIFT.
    */
@@ -834,7 +834,7 @@ export interface ReceiveAccount {
   bankName: string;
   bankAddress: string;
   /**
-   * Store as text to preserve leading zeroes. Optional when the region uses only an IBAN.
+   * Store as text to preserve leading zeroes. Optional for IBAN-only EUR/SEPA regions.
    */
   accountNumber?: string | null;
   /**
