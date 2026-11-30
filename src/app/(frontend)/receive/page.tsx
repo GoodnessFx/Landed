@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { ReceivePage } from '@/components/receive-page'
 import { getEnabledReceiveAccounts } from '@/lib/receiving'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Receive bank transfers | Landed',
   description:

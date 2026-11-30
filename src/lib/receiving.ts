@@ -1,4 +1,4 @@
-import { getPayloadClient } from '@/lib/payload'
+import { getHardcodedReceiveAccounts } from '@/lib/receiving-accounts'
 
 export type ReceiveAccount = {
   id: string
@@ -19,33 +19,7 @@ export type ReceiveAccount = {
 }
 
 const readEnabledReceiveAccounts = async (): Promise<ReceiveAccount[]> => {
-  const payload = await getPayloadClient()
-  const result = await payload.find({
-    collection: 'receive-accounts',
-    where: { enabled: { equals: true } },
-    sort: 'sortOrder',
-    limit: 20,
-    depth: 0,
-    overrideAccess: false,
-  })
-
-  return result.docs.map((doc) => ({
-    id: String(doc.id),
-    region: doc.region,
-    currency: doc.currency,
-    beneficiaryName: doc.beneficiaryName,
-    bankName: doc.bankName,
-    bankAddress: doc.bankAddress,
-    accountNumber: doc.accountNumber ?? null,
-    bankCode: doc.bankCode ?? null,
-    branchCode: doc.branchCode ?? null,
-    iban: doc.iban ?? null,
-    routingNumber: doc.routingNumber ?? null,
-    sortCode: doc.sortCode ?? null,
-    swiftBic: doc.swiftBic ?? null,
-    accountType: doc.accountType ?? null,
-    instructions: doc.instructions ?? null,
-  }))
+  return getHardcodedReceiveAccounts()
 }
 
 export const getEnabledReceiveAccounts = readEnabledReceiveAccounts
