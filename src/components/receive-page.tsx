@@ -206,6 +206,7 @@ function PaymentNoticeForm({
   const [note, setNote] = useState('')
   const [consent, setConsent] = useState(false)
   const [website, setWebsite] = useState('')
+  const [proofFile, setProofFile] = useState<File | null>(null)
   const [errors, setErrors] = useState<string[]>([])
   const [submitError, setSubmitError] = useState('')
   const [draftReady, setDraftReady] = useState(false)
@@ -290,20 +291,24 @@ function PaymentNoticeForm({
     setSubmitError('')
     startTransition(async () => {
       try {
-        const result = await submitPaymentNotice({
-          region,
-          receiveAccountId: account.id,
-          senderName,
-          senderEmail,
-          senderCountry,
-          amount: Number(amount),
-          currency,
-          paidAt: new Date(`${paidAt}T12:00:00`).toISOString(),
-          bankReference,
-          note,
-          consent,
-          website,
-        })
+        const formData = new FormData()
+        formData.append('region', region)
+        formData.append('receiveAccountId', account.id)
+        formData.append('senderName', senderName)
+        formData.append('senderEmail', senderEmail)
+        formData.append('senderCountry', senderCountry)
+        formData.append('amount', amount)
+        formData.append('currency', currency)
+        formData.append(
+          'paidAt',
+          new Date(`${paidAt}T12:00:00`).toISOString(),
+        )
+        formData.append('bankReference', bankReference)
+        formData.append('note', note)
+        formData.append('consent', consent ? 'true' : 'false')
+        formData.append('website', website)
+        if (proofFile) formData.append('proofFile', proofFile)
+        const result = await submitPaymentNotice(formData)
         if (result.ok) {
           try {
             sessionStorage.removeItem(draftKey)
@@ -440,6 +445,21 @@ function PaymentNoticeForm({
             value={note}
           />
         </label>
+      </div>
+      <label className="block sm:col-span-2">
+        <span className="field-label">Proof of payment (image or PDF)</span>
+        <input
+          className={inputClass}
+          accept="image/*,.pdf,.doc,.docx,.docm"
+          onChange={(event) => {
+            const file = event.target.files?.[0] ?? null
+            setProofFile(file)
+          }}
+          type="file"
+        />
+        {proofFile && (
+          <p className="mt-1 block text-[11px] text-[#666660]">{proofFile.name}</p>
+        )}
       </div>
       <label
         className="pointer-events-none absolute start-0 top-0 size-px overflow-hidden opacity-0"
