@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { ReceivePage } from '@/components/receive-page'
+import { getEnabledReceiveAccounts } from '@/lib/receiving'
 
 export const metadata: Metadata = {
   title: 'Receive bank transfers | Landed',
@@ -8,6 +9,12 @@ export const metadata: Metadata = {
   robots: { follow: false, index: false },
 }
 
-export default function ReceiveRoute() {
-  return <ReceivePage />
+/**
+ * Server Component: read receiving instructions on the server so account
+ * details are present in the initial HTML instead of relying on a
+ * client-side fetch that can fail or be blocked in production.
+ */
+export default async function ReceiveRoute() {
+  const accounts = await getEnabledReceiveAccounts()
+  return <ReceivePage accounts={accounts} />
 }

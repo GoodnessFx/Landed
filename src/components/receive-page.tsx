@@ -12,7 +12,6 @@ import {
   Landmark,
   LoaderCircle,
   LockKeyhole,
-  RefreshCw,
   Send,
   ShieldCheck,
 } from 'lucide-react'
@@ -675,13 +674,9 @@ function TransferProviders({ t }: { t: Messages }) {
   )
 }
 
-export function ReceivePage() {
+export function ReceivePage({ accounts }: { accounts: ReceiveAccount[] }) {
   const { messages: t } = useLocale()
   const [region, setRegion] = useState<ReceivingRegion>('china')
-  const [accounts, setAccounts] = useState<ReceiveAccount[]>([])
-  const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState(false)
-  const [reloadKey, setReloadKey] = useState(0)
   const [noticeOpen, setNoticeOpen] = useState(false)
 
   useEffect(() => {
@@ -711,44 +706,7 @@ export function ReceivePage() {
     }
   }, [])
 
-  useEffect(() => {
-    let active = true
-    let retryTimer: ReturnType<typeof setTimeout> | undefined
 
-    const loadAccounts = async (attempt: number) => {
-      setLoading(true)
-      setLoadError(false)
-      try {
-        const response = await fetch('/api/receiving/accounts', { cache: 'no-store' })
-        if (!response.ok) throw new Error('Unavailable')
-        const data = (await response.json()) as { accounts?: ReceiveAccount[] }
-        if (!active) return
-        setAccounts(
-          Array.isArray(data.accounts)
-            ? data.accounts.filter(
-                (account) => account && isReceivingRegion(account.region) && account.currency,
-              )
-            : [],
-        )
-        setLoading(false)
-      } catch {
-        if (!active) return
-        if (attempt < 1) {
-          retryTimer = setTimeout(() => void loadAccounts(attempt + 1), 1200)
-          return
-        }
-        setAccounts([])
-        setLoadError(true)
-        setLoading(false)
-      }
-    }
-
-    void loadAccounts(0)
-    return () => {
-      active = false
-      if (retryTimer) clearTimeout(retryTimer)
-    }
-  }, [reloadKey])
 
   const selectedAccount = accounts.find((account) => account.region === region)
   const accountReady = Boolean(selectedAccount && isReceiveAccountComplete(selectedAccount))
@@ -757,7 +715,7 @@ export function ReceivePage() {
       Boolean(account.swiftBic?.trim()) &&
       Boolean(account.iban?.trim() || account.accountNumber?.trim()),
   )
-  const showAccountsPanel = loading || accounts.length > 0
+
 
   useEffect(() => {
     setNoticeOpen(false)
@@ -774,7 +732,7 @@ export function ReceivePage() {
   }, [])
 
   useEffect(() => {
-    if (loading || loadError || accounts.length === 0) return
+    if (accounts.length === 0) return
     const regionAvailable =
       region === 'swift'
         ? hasSwiftIdentifiers
@@ -782,7 +740,7 @@ export function ReceivePage() {
     if (!regionAvailable) {
       selectRegion(accounts[0].region)
     }
-  }, [accounts, hasSwiftIdentifiers, loadError, loading, region, selectRegion])
+  }, [accounts, hasSwiftIdentifiers, region, selectRegion])
 
   const openNotice = () => {
     setNoticeOpen(true)
@@ -839,7 +797,7 @@ export function ReceivePage() {
                     item.id === 'swift'
                       ? hasSwiftIdentifiers
                       : accounts.some((account) => account.region === item.id)
-                  const disabled = !loading && !loadError && accounts.length > 0 && !available
+                  const disabled = accounts.length > 0 && !available
                   return (
                     <button
                       aria-pressed={selected}
@@ -883,43 +841,11 @@ export function ReceivePage() {
               </div>
             </div>
 
-            {loadError && (
-              <div
-                className="mt-4 flex flex-col gap-3 rounded-2xl border border-[#f1c7c2] bg-[#fff5f3] p-4 sm:flex-row sm:items-center sm:justify-between"
-                role="alert"
-              >
-                <p className="text-sm text-[#a12a20]">{t['receive.loadError']}</p>
-                <button
-                  className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full border border-[#e4b6af] px-4 text-xs font-semibold text-[#a12a20]"
-                  onClick={() => setReloadKey((key) => key + 1)}
-                  type="button"
-                >
-                  <RefreshCw className="size-3.5" />
-                  {t['receive.retry']}
-                </button>
-              </div>
-            )}
 
-            <div
-              className={`mt-5 grid items-start gap-5 lg:grid-cols-[1.1fr_.9fr] ${
-                showAccountsPanel ? '' : 'hidden'
-              }`}
-            >
+
+            <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1.1fr_.9fr]">
               <div className="min-w-0">
-                {loading ? (
-                  <div
-                    className="rounded-[24px] border border-[#e2ded5] bg-white p-6"
-                    role="status"
-                  >
-                    <LoaderCircle className="size-5 animate-spin text-[#8a6a16]" />
-                    <p className="mt-4 text-sm text-[#666660]">{t['receive.loading']}</p>
-                    <div className="mt-5 space-y-3">
-                      {[1, 2, 3, 4].map((item) => (
-                        <div className="h-9 animate-pulse rounded-xl bg-[#f4f1ea]" key={item} />
-                      ))}
-                    </div>
-                  </div>
-                ) : selectedAccount && accountReady ? (
+                {selectedAccount && accountReady ? (
                   <BankDetails account={selectedAccount} t={t} />
                 ) : region === 'swift' && hasSwiftIdentifiers ? (
                   <SwiftIdentifiers accounts={accounts} t={t} />
@@ -969,9 +895,7 @@ export function ReceivePage() {
               </div>
 
               <div className="min-w-0 scroll-mt-6" id="paid-notice">
-                {loading ? (
-                  <div className="h-72 animate-pulse rounded-[24px] bg-[#e9e5dc]" />
-                ) : region === 'swift' && !accountReady ? (
+                {region === 'swift' && !accountReady ? (
                   <div className="rounded-[24px] border border-[#e2ded5] bg-[#faf9f6] p-5 sm:p-6">
                     <LockKeyhole className="size-5 text-[#8a6a16]" />
                     <h3 className="mt-4 text-lg font-semibold tracking-[-0.03em]">
